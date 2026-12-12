@@ -1,2 +1,2 @@
-# Mech Log
-Public website, privacy policy and support for Mech Log.
+# Safe Flight Solutions
+Public app portfolio and support website. Publish main / (root) using GitHub Pages.
