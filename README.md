@@ -1,2 +1,2 @@
-# mech-log
-Official Mech Log website, privacy policy and support
+# Mech Log
+Public website, privacy policy and support for Mech Log.
