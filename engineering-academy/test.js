@@ -10,11 +10,16 @@ class FakeNode {constructor(){this.innerHTML='';this.textContent='';this.childre
 const elems=new Map();ctx.document={getElementById(id){if(!elems.has(id))elems.set(id,new FakeNode());return elems.get(id)},querySelectorAll(){return []},createElement(){return new FakeNode()}};
 vm.createContext(ctx);
 const load=name=>vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx,{filename:name});
-load('curriculum.js');load('labs.js');
+load('curriculum.js');load('expansion.js');load('pathway.js');load('labs.js');
 const {EA_TOPICS:topics,EA_CATALOG:subjects,EA_LABS:labs}=ctx,ids=new Set(topics.map(t=>t.id)),subjectIds=new Set(subjects.map(s=>s.id));
 assert.equal(ids.size,topics.length);assert.equal(subjectIds.size,subjects.length);
 for(const s of subjects)assert.ok(topics.some(t=>t.subject===s.id),s.id);
 for(const t of topics){assert.ok(subjectIds.has(t.subject),t.id);assert.ok(t.related.every(id=>ids.has(id)),t.id);assert.equal(t.quiz.length,5);assert.ok(!t.lab||labs[t.lab],t.id);assert.ok(t.theory&&t.example&&t.formula&&t.caution,t.id)}
+assert.equal(ctx.EA_PATHWAY.length,4);
+for(const w of ctx.EA_PATHWAY){assert.equal(w.sessions.length,6);for(const session of w.sessions){assert.ok(session.topics.every(id=>ids.has(id)),session.title);assert.ok(session.minutes>0&&session.task,session.title)}}
+assert.equal(topics.length,106);assert.equal(Object.keys(labs).length,31);
+assert.equal(topics.filter(t=>t.steps?.length&&t.recall).length,62);
+for(const t of topics.slice(51))for(const id of t.related)assert.ok(topics.find(a=>a.id===id).related.includes(t.id)||!t.recall,t.id+' '+id);
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-8*Math.max(1,Math.abs(y)),x+' != '+y);
 const values=(key,inputs)=>labs[key].calc(inputs).map(o=>o.value);
 assert.deepEqual(Array.from(values('matrix',[2,1,1,3,5,7])),[5,1.6,1.8]);
@@ -33,6 +38,22 @@ near(values('vibration',[1,100,.1])[0],10/(2*Math.PI));
 near(values('circuit',[12,6])[1],24);
 near(values('reynolds',[1000,.1,.01,.001])[0],1000);
 near(values('mesh',[5,20,4])[0],2.048);
+near(values('phasor',[3,4])[0],5);
+near(values('quadrature',[2,2])[0],3);near(values('quadrature',[2,2])[1],8/3);
+v=values('simply-supported',[2,600,50]);near(v[0],300);near(v[2],300);
+near(values('section',[20,10])[1],1666.666666666667);
+near(values('axial',[200,100,200000,1000])[2],.01);
+near(values('stress-curve',[300,10])[0],330);
+near(values('plasticity',[200,250,2,.5])[1],257.5);
+near(values('sn-curve',[200,100,5])[1],Math.sqrt(20000));
+near(values('shape-function',[100,0,.1,50])[2],.05);
+v=values('richardson',[.09,.098,.1,2]);near(v[0],2);near(v[1],.10066666666666667);
+near(values('newton',[4,3,4])[0],2);
+near(values('pv',[100,10,20])[1],1000);
+v=values('cycle',[500,350]);near(v[0],150);near(v[1],30);
+near(values('lumped',[80,20,10,10])[0],20+60/Math.E);
+near(values('thermal-network',[50,20,.4,.1])[1],60);
+near(values('frf',[.1,1])[0],5);
 for(const [id,l] of Object.entries(labs)){
  const defaults=l.inputs.map(i=>i.value);assert.ok(l.calc(defaults).every(v=>Number.isFinite(v.value)),id);
  if(l.draw){for(const vals of [defaults,l.inputs.map(i=>i.min),l.inputs.map(i=>i.max)]){if(!l.valid||l.valid(vals)===true)l.draw(new FakeNode(),vals)}}
@@ -50,4 +71,7 @@ assert.ok(open('#topic/spring-assembly').includes('<a href="#topic/matrices">mat
 assert.ok(open('#topic/fea-workflow').includes('href="#topic/matrices"'));
 assert.ok(open('#labs').includes('Interactive laboratories'));
 assert.ok(open('#progress').includes('My progress'));
+let study=open('#pathway');assert.ok(study.includes('Week 1'));assert.equal((study.match(/data-session=/g)||[]).length,24);checkLinks(study);
+let lesson=open('#topic/matrices');assert.ok(lesson.includes('solution-steps'));assert.ok(lesson.includes('Reveal suggested response'));
+
 console.log('PASS:',subjects.length,'subjects,',topics.length,'lessons,',Object.keys(labs).length,'calculator models; all topic links valid; core numerical checks and graph drawing passed.');
