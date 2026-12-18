@@ -10,7 +10,7 @@ class FakeNode {constructor(){this.innerHTML='';this.textContent='';this.childre
 const elems=new Map();ctx.document={getElementById(id){if(!elems.has(id))elems.set(id,new FakeNode());return elems.get(id)},querySelectorAll(){return []},createElement(){return new FakeNode()}};
 vm.createContext(ctx);
 const load=name=>vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx,{filename:name});
-load('curriculum.js');load('expansion.js');load('pathway.js');load('labs.js');
+load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('visuals.js');load('labs.js');
 const {EA_TOPICS:topics,EA_CATALOG:subjects,EA_LABS:labs}=ctx,ids=new Set(topics.map(t=>t.id)),subjectIds=new Set(subjects.map(s=>s.id));
 assert.equal(ids.size,topics.length);assert.equal(subjectIds.size,subjects.length);
 for(const s of subjects)assert.ok(topics.some(t=>t.subject===s.id),s.id);
@@ -20,6 +20,15 @@ for(const w of ctx.EA_PATHWAY){assert.equal(w.sessions.length,6);for(const sessi
 assert.equal(topics.length,106);assert.equal(Object.keys(labs).length,31);
 assert.equal(topics.filter(t=>t.steps?.length&&t.recall).length,62);
 for(const t of topics.slice(51))for(const id of t.related)assert.ok(topics.find(a=>a.id===id).related.includes(t.id)||!t.recall,t.id+' '+id);
+assert.equal(Object.keys(ctx.EA_CONTEXT).length,topics.length);
+for(const t of topics){
+ const d=ctx.EA_CONTEXT[t.id];assert.ok(d?.context&&d?.symbols,t.id);
+ assert.equal(d.names.length,t.formula.split('; ').length,t.id);
+ assert.ok(d.names.every(n=>n.length>3),t.id);
+ assert.ok(ctx.EA_VISUALS[t.id]||t.lab,t.id+' visual coverage');
+}
+assert.equal(Object.keys(ctx.EA_VISUALS).length,94);
+for(const id of Object.keys(ctx.EA_VISUALS))assert.ok(ids.has(id),id);
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-8*Math.max(1,Math.abs(y)),x+' != '+y);
 const values=(key,inputs)=>labs[key].calc(inputs).map(o=>o.value);
 assert.deepEqual(Array.from(values('matrix',[2,1,1,3,5,7])),[5,1.6,1.8]);
@@ -58,7 +67,17 @@ for(const [id,l] of Object.entries(labs)){
  const defaults=l.inputs.map(i=>i.value);assert.ok(l.calc(defaults).every(v=>Number.isFinite(v.value)),id);
  if(l.draw){for(const vals of [defaults,l.inputs.map(i=>i.min),l.inputs.map(i=>i.max)]){if(!l.valid||l.valid(vals)===true)l.draw(new FakeNode(),vals)}}
 }
+// Visual models: draw every static visual and multiple surface points.
+const visualContext=new Proxy({}, {get:(o,k)=>k in o?o[k]:(...args)=>{for(const a of args)if(typeof a==='number')assert.ok(Number.isFinite(a),String(k)+' non-finite '+a)},set:(o,k,v)=>(o[k]=v,true)});
+const testCanvas=()=>({getContext:()=>visualContext});
+for(const [id,v] of Object.entries(ctx.EA_VISUALS))if(v.draw){assert.doesNotThrow(()=>v.draw(testCanvas()),id)}
+const surface=ctx.EA_VISUAL_MATH;near(surface.temperature(1,.5),23.75);
+assert.deepEqual(Array.from(surface.partials(1,.5)),[5,5]);
+assert.deepEqual(Array.from(surface.partials(0,0)),[0,0]);
+for(const [x,y] of [[-2,-2],[-2,2],[0,0],[1,.5],[2,2],[2,-2]]){surface.drawSurface(testCanvas(),x,y);const [dx,dy]=surface.partials(x,y);near(dx,(surface.temperature(x+1e-4,y)-surface.temperature(x-1e-4,y))/2e-4);near(dy,(surface.temperature(x,y+1e-4)-surface.temperature(x,y-1e-4))/2e-4)}
+assert.deepEqual(JSON.parse(JSON.stringify(surface.multiply([[2,1],[1,3]],[[1,4],[2,1]]))),[[4,9],[7,7]]);
 // Stub interactive mounting in router test; drawing and math have been checked above.
+ctx.renderEAVisual=()=>{};
 ctx.renderEALab=()=>{};
 let router;ctx.addEventListener=(event,callback)=>{if(event==='hashchange')router=callback};
 load('academy.js');
@@ -66,7 +85,7 @@ function open(hash){ctx.location.hash=hash;router();return elems.get('view').inn
 function checkLinks(html){for(const [,id] of html.matchAll(/href="#topic\/([^"]+)"/g))assert.ok(ids.has(id),id)}
 assert.ok(open('#home').includes('Engineering Academy'));
 for(const s of subjects){let html=open('#subject/'+s.id);assert.ok(html.includes('Available lessons'));checkLinks(html)}
-for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationship'));assert.ok(html.includes('Related topics'));checkLinks(html)}
+for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));checkLinks(html)}
 assert.ok(open('#topic/spring-assembly').includes('<a href="#topic/matrices">matrices</a>'));
 assert.ok(open('#topic/fea-workflow').includes('href="#topic/matrices"'));
 assert.ok(open('#labs').includes('Interactive laboratories'));
@@ -74,4 +93,4 @@ assert.ok(open('#progress').includes('My progress'));
 let study=open('#pathway');assert.ok(study.includes('Week 1'));assert.equal((study.match(/data-session=/g)||[]).length,24);checkLinks(study);
 let lesson=open('#topic/matrices');assert.ok(lesson.includes('solution-steps'));assert.ok(lesson.includes('Reveal suggested response'));
 
-console.log('PASS:',subjects.length,'subjects,',topics.length,'lessons,',Object.keys(labs).length,'calculator models; all topic links valid; core numerical checks and graph drawing passed.');
+console.log('PASS:',subjects.length,'subjects,',topics.length,'lessons,',Object.keys(labs).length,'calculator models,',Object.keys(ctx.EA_VISUALS).length,'new visual assignments; all lessons have context, named formulas and a visual or lab; core numerical and drawing checks passed.');

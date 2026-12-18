@@ -4,6 +4,8 @@ A static, cross-linked educational reference within the Safe Flight Solutions Gi
 
 - `curriculum.js`: discipline catalogue, original refresher lessons, explicitly labelled wider syllabus, related topic IDs, aliases, questions and references.
 - `expansion.js`: additional core and advanced short lessons, worked steps, recall prompts and reciprocal topic links.
+- `context.js`: dedicated engineering context, equation-by-equation names and notation for every lesson.
+- `visuals.js`: original, calculated charts and schematic diagrams plus interactive partial derivatives and matrix multiplication.
 - `pathway.js`: four-week guided learning sequence with 24 sessions and practical exercises.
 - `academy.js`: catalogue search, level filtering, deep links, reading and quiz progress in browser local storage.
 - `labs.js`: transparent educational numerical calculators with charts.
@@ -11,6 +13,6 @@ A static, cross-linked educational reference within the Safe Flight Solutions Gi
 - `test.js`: dependency-free checks for data integrity, generated lesson links and model calculations. Run `node engineering-academy/test.js` from the repository root.
 - Topic links use stable hashes, e.g. `engineering-academy/index.html#topic/matrices`. New lessons should use unique IDs, link relevant topics, include limitations and use the same consistent format.
 
-The current release contains 20 subject outlines, 106 short lessons and 31 independent interactive calculators. It is a refresher library, not a fully developed undergraduate/postgraduate qualification programme. The four-week pathway links to existing lessons and maintains separate session completion in browser local storage. All study times are estimates; the practical exercises are suggested work, not completed analyses.
+The current release contains 20 subject outlines, 106 short lessons and 31 independent interactive calculators. All 106 lessons have a visual explanation or interactive calculation, including 94 visual assignments (some diagrams intentionally reused in closely related lessons). It is a refresher library, not a fully developed undergraduate/postgraduate qualification programme. The four-week pathway links to existing lessons and maintains separate session completion in browser local storage. All study times are estimates; the practical exercises are suggested work, not completed analyses.
 
 All examples use generic educational data. No personal application or portfolio files are published. The Academy is not approved design, certification, maintenance or operating information.
