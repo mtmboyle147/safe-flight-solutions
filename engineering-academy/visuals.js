@@ -129,7 +129,7 @@
   function temperature(x,y){return 20+2*x*x+3*y*y+2*x*y}
   function partials(x,y){return [4*x+2*y,6*y+2*x]}
   function drawSurface(canvas,x,y){const c=frame(canvas,900,500);const min=20,max=48;
-    const project=(x,y,z)=>[445+110*x-90*y,304+22*x+30*y-(z-20)*5];
+    const project=(x,y,z)=>[445+100*x-82*y,304+22*x+30*y-(z-20)*5];
     function color(z){let a=Math.max(0,Math.min(1,(z-min)/(max-min)));const low=[33,83,151],mid=[37,166,161],high=[248,183,98],f=a<.55?a/.55:(a-.55)/.45,k=a<.55?low:mid,l=a<.55?mid:high;return 'rgb('+k.map((v,i)=>Math.round(v+(l[i]-v)*f)).join(',')+')'}
     const steps=16,cells=[];for(let i=0;i<steps;i++)for(let j=0;j<steps;j++){let xa=-2+4*i/steps,ya=-2+4*j/steps,xb=xa+4/steps,yb=ya+4/steps;cells.push({xa,ya,xb,yb,z:temperature((xa+xb)/2,(ya+yb)/2)})}
     cells.sort((a,b)=>(a.xa*22+a.ya*30)-(b.xa*22+b.ya*30));
