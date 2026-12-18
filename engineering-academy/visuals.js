@@ -161,9 +161,44 @@
     function draw(r,j){let show=(data,mode,title)=>'<div class="matrix-part"><strong>'+title+'</strong><table class="matrix-grid" aria-label="Matrix '+title+'"><tbody>'+data.map((row,i)=>'<tr>'+row.map((v,k)=>{let selected=mode==='a'?i===r:mode==='b'?k===j:i===r&&k===j;let cls=selected?' selected '+mode:'';return '<td class="'+cls+'">'+(mode==='c'?'<button type="button" aria-pressed="'+selected+'" data-row="'+i+'" data-col="'+k+'">'+v+'</button>':v)+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>';get('matrix-diagram').innerHTML=show(matA,'a','A')+'<span class="matrix-sign">×</span>'+show(matB,'b','B')+'<span class="matrix-sign">=</span>'+show(C,'c','C');get('matrix-operation').innerHTML='<span class="matrix-highlight-a">Row '+(r+1)+'</span> · <span class="matrix-highlight-b">Column '+(j+1)+'</span><strong>C<sub>'+(r+1)+(j+1)+'</sub> = ('+matA[r][0]+' × '+matB[0][j]+') + ('+matA[r][1]+' × '+matB[1][j]+') = '+C[r][j]+'</strong>';get('matrix-diagram').querySelectorAll('button').forEach(b=>b.onclick=()=>{draw(+b.dataset.row,+b.dataset.col);get('matrix-diagram').querySelector('[data-row="'+b.dataset.row+'"][data-col="'+b.dataset.col+'"]').focus()})}
     draw(0,0);
   }
-  const visuals={...charts,...diagrams,gradients:{title:'3D scalar field',interactive:surface},matrices:{title:'Matrix multiplication',interactive:matrix}};
+  function eigenMath(angle){
+    const t=angle*Math.PI/180,v=[Math.cos(t),Math.sin(t)],Av=[2*v[0]+v[1],v[0]+2*v[1]],cross=v[0]*Av[1]-v[1]*Av[0],scale=v[0]*Av[0]+v[1]*Av[1];
+    return {v,Av,isEigen:Math.abs(cross)<1e-10,scale};
+  }
+  function drawEigen(canvas,angle){
+    const c=frame(canvas,900,470),x=450,y=205,k=54,to=([a,b])=>[x+k*a,y-k*b];
+    for(let n=-3;n<=3;n++){line(c,x+n*k,43,x+n*k,367,G,1);line(c,288,y+n*k,612,y+n*k,G,1);if(n){words(c,x+n*k,y+16,String(n),M,12);words(c,x-12,y-n*k,String(n),M,12,'right')}}
+    line(c,...to([-3,-3]),...to([3,3]),T,2,[7,6]);line(c,...to([-3,3]),...to([3,-3]),T,2,[7,6]);
+    arrow(c,275,y,630,y,M,1.5);arrow(c,x,380,x,30,M,1.5);words(c,645,y,'x',I,15);words(c,x+14,24,'y',I,15);
+    const {v,Av,isEigen,scale}=eigenMath(angle);
+    arrow(c,x,y,...to(Av),A,7);arrow(c,x,y,...to(v),B,3.8);dot(c,x,y,4,I);
+    if(isEigen){words(c,700,110,scale.toFixed(0)+' × original',A,20,'center',700);words(c,700,140,'Same line of action',T,15)}
+    else{words(c,700,110,'Direction changes',A,18,'center',700);words(c,700,140,'Not an eigenvector',M,15)}
+    words(c,168,92,'A =',I,18,'center',700);
+    // Matrix shown as rows and columns, not just inline notation.
+    line(c,195,68,185,68,M,2);line(c,185,68,185,127,M,2);line(c,185,127,195,127,M,2);
+    line(c,242,68,252,68,M,2);line(c,252,68,252,127,M,2);line(c,252,127,242,127,M,2);
+    words(c,204,82,'2',I,17);words(c,232,82,'1',I,17);words(c,204,113,'1',I,17);words(c,232,113,'2',I,17);
+    words(c,177,170,'Unit input v',B,15);words(c,177,195,'Result Av',A,15);
+    words(c,450,400,'Dashed lines mark eigenvector directions',T,16);
+    line(c,180,438,225,438,B,4);words(c,237,438,'Original v',I,15,'left');
+    line(c,480,438,525,438,A,5);words(c,537,438,'Transformed Av',I,15,'left');
+  }
+  function eigenDemo(root){
+    root.innerHTML='<section class="lesson-visual"><div class="visual-label">Interactive visual</div><h2>What makes a vector an eigenvector?</h2><p>Rotate the unit input vector. Matrix A = [[2,1],[1,2]] transforms it. At most angles the vectors point along different lines. Select an eigenvector direction to see scaling without rotation.</p><div class="visual-controls eigen-controls"><label>Input angle from +x <output id="eigen-angle-value">25°</output><input id="eigen-angle" type="range" min="0" max="360" step="5" value="25"></label></div><div class="button-row eigen-presets"><button class="secondary-button" type="button" data-angle="25">Ordinary vector</button><button class="secondary-button" type="button" data-angle="45">Eigenvector: λ = 3</button><button class="secondary-button" type="button" data-angle="135">Eigenvector: λ = 1</button></div><canvas id="eigen-canvas" role="img" aria-label="Original and transformed vectors, with dashed eigenvector directions"></canvas><div class="visual-values"><div><span>Original unit vector v</span><strong id="eigen-input"></strong></div><div><span>Transformed vector Av</span><strong id="eigen-output"></strong></div></div><p class="eigen-status" id="eigen-status" role="status"></p><p class="visual-caption">At 45° and 225° the matrix scales v by 3. At 135° and 315° it scales v by 1. Eigenvectors can be any nonzero multiple of these directions.</p></section>';
+    const get=id=>root.querySelector('#'+id),slider=get('eigen-angle');
+    const fmtVec=v=>'('+v.map(a=>(Math.abs(a)<1e-10?0:a).toFixed(3)).join(', ')+')';
+    function update(){const angle=Number(slider.value);if(!Number.isFinite(angle))return;const {v,Av,isEigen,scale}=eigenMath(angle);
+      get('eigen-angle-value').textContent=angle+'°';get('eigen-input').textContent=fmtVec(v);get('eigen-output').textContent=fmtVec(Av);
+      get('eigen-status').textContent=isEigen?'Eigenvector: Av = '+scale.toFixed(0)+'v. The line of action is unchanged.':'Not an eigenvector: Av is not a scalar multiple of v.';
+      get('eigen-status').classList.toggle('is-eigen',isEigen);drawEigen(get('eigen-canvas'),angle);
+      root.querySelectorAll('[data-angle]').forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.angle)===angle)));
+    }
+    slider.oninput=update;root.querySelectorAll('[data-angle]').forEach(btn=>btn.onclick=()=>{slider.value=btn.dataset.angle;update()});update();
+  }
+  const visuals={...charts,...diagrams,gradients:{title:'3D scalar field',interactive:surface},matrices:{title:'Matrix multiplication',interactive:matrix},eigenvalues:{title:'Eigenvector directions and matrix scaling',interactive:eigenDemo}};
   const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
   function render(root,id){const v=visuals[id];if(!v)return;if(v.interactive){v.interactive(root);return}root.innerHTML='<figure class="lesson-visual"><div class="visual-label">Visual explanation</div><h2>'+esc(v.title)+'</h2><canvas role="img" aria-label="'+esc(v.title+'. '+v.caption)+'"></canvas><figcaption class="visual-caption">'+esc(v.caption)+'</figcaption></figure>';v.draw(root.querySelector('canvas'))}
   window.EA_VISUALS=visuals;window.renderEAVisual=render;
-  window.EA_VISUAL_MATH={temperature,partials,multiply,drawSurface};
+  window.EA_VISUAL_MATH={temperature,partials,multiply,drawSurface,eigenMath,drawEigen};
 })();

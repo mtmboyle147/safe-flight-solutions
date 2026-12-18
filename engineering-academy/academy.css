@@ -63,3 +63,34 @@ input,select{width:100%;min-width:0;max-width:100%;font:inherit;background:#0a1c
 .matrix-demo{display:flex;align-items:center;justify-content:center;gap:clamp(7px,2vw,20px);margin:16px 0;min-width:315px}.matrix-part{display:grid;text-align:center;gap:6px;min-width:0;flex:0 1 152px}.matrix-part>strong{font-size:16px;color:#c0daed}.matrix-grid{border-left:2px solid #92b8d5;border-right:2px solid #92b8d5;border-collapse:separate;border-spacing:5px;padding:2px;width:100%}.matrix-grid td{width:50%;min-width:28px;height:46px;background:#1a3b55;color:#dbebfb;text-align:center;border-radius:4px;font-size:17px;font-family:ui-monospace,monospace;font-weight:650;font-variant-numeric:tabular-nums}.matrix-grid td.selected.a{background:#205d8b;color:#fff;box-shadow:inset 0 0 0 1px #78bdff}.matrix-grid td.selected.b{background:#205a50;color:#edfff9;box-shadow:inset 0 0 0 1px #70ddcd}.matrix-grid td.selected.c{background:#664d2c;color:#fff4db;box-shadow:inset 0 0 0 1px #f7bf76}.matrix-grid td button{border:0;background:transparent;color:inherit;width:100%;height:100%;font:inherit;cursor:pointer;padding:4px;min-height:44px;border-radius:4px}.matrix-grid td button:hover{background:#284e67}.matrix-grid td button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.matrix-sign{font-size:24px;color:#b5cfe3}.matrix-operation{border:1px solid #3c5971;padding:13px;border-radius:8px;background:#0d2236;line-height:1.6;text-align:center;font-size:13px;color:#c9dff0}.matrix-operation strong{display:block;font-family:ui-monospace,monospace;color:#fce0b1;font-size:17px;margin-top:5px}.matrix-highlight-a{color:#92caff}.matrix-highlight-b{color:#87e9d8}
 @media(max-width:760px){.lesson-visual{padding:14px}.visual-controls,.visual-values{grid-template-columns:1fr}.matrix-demo{gap:7px}.matrix-grid{border-spacing:3px}.matrix-grid td{font-size:15px}.equation-expression{font-size:15px}}
 @media print{.context-block,.equation-card,.notation,.lesson-visual,.visual-values>div,.matrix-operation{background:#fff!important;color:#000!important;border-color:#aaa;break-inside:avoid}.context-block p,.equation-card h3,.equation-expression,.notation h3,.notation p,.visual-label,.lesson-visual h2,.lesson-visual p,.visual-caption,.visual-values span,.visual-values strong,.matrix-operation,.matrix-operation strong{color:#000!important}.lesson-visual canvas{min-width:0;max-width:100%;width:100%;border-color:#aaa}.visual-controls{display:none}.lesson-visual{overflow:visible}.matrix-part>strong,.matrix-sign{color:#000}.matrix-grid td{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* Progressive learning: start with foundations, expand only where needed. */
+.lesson-jump{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 25px;padding:0 0 14px;border-bottom:1px solid var(--a-line)}
+.lesson-jump button{font:inherit;font-size:12px;color:#c5dff2;background:#10273d;border:1px solid #335571;border-radius:6px;padding:8px 11px;cursor:pointer}
+.lesson-jump button:hover,.lesson-jump button:focus-visible{color:#fff;border-color:var(--accent);outline-offset:2px}
+#fundamentals,#topic-visual,#equations,#worked-example,#engineering-depth,#interactive,#knowledge-check{scroll-margin-top:100px}
+.scaffold-foundation{margin-bottom:26px}
+.prerequisite-links{border:1px solid #365571;border-radius:9px;padding:12px 14px;margin-bottom:12px;background:#0d2236}
+.prerequisite-links h3{margin:0;color:#a8d5f4;font-size:13px;font-weight:650}
+.prerequisite-links .session-links{margin-bottom:0}
+.scaffold-details{border:1px solid #365571;border-radius:10px;background:#0e2238;margin:12px 0;overflow:hidden}
+.scaffold-details>summary{cursor:pointer;list-style-position:inside;color:#c7e5fc;font-size:14px;font-weight:650;padding:14px 15px;line-height:1.55}
+.scaffold-details>summary:hover{background:#17344c}.scaffold-details>summary:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}
+.scaffold-details[open]>summary{border-bottom:1px solid #34516a;background:#132d43}
+.scaffold-summary-hint{float:right;font-size:12px;font-weight:500;color:var(--a-muted);margin-left:10px}
+.scaffold-content{padding:16px 18px;font-size:15px;line-height:1.75;color:#d7e5ef}
+.scaffold-content p{margin:0 0 13px}.scaffold-content p:last-child{margin-bottom:0}
+.foundation-details{border-left:3px solid var(--teal)}
+.scaffold-steps{padding:0 0 0 29px;margin:0;line-height:1.75;color:#d7e6f4;font-size:15px}
+.scaffold-steps li{padding-left:6px;margin-bottom:13px;overflow-wrap:anywhere}
+.scaffold-steps li:last-child{margin-bottom:0}
+.scaffold-steps li::marker{font-weight:700;color:var(--teal)}
+.scaffold-example{border:1px solid #3c6175;border-left:3px solid var(--teal);border-radius:0 12px 12px 0;background:#112b3d;padding:18px 19px;margin:25px 0}
+.scaffold-example h2{color:#d8f6f0;margin-bottom:17px}
+.scaffold-check{background:#10263b;border:1px solid #3c556f;border-radius:10px;padding:15px 17px;margin:22px 0 30px}
+.scaffold-check h2{font-size:17px;color:#d0e7f8;margin:0 0 9px}.scaffold-check p{font-size:14px;line-height:1.65;margin:0}
+.scaffold-check .scaffold-details{margin-bottom:0}.additional-example{margin:0 0 20px}
+.eigen-controls{grid-template-columns:1fr}.eigen-presets{margin-bottom:12px}.eigen-presets button{font-size:12px;min-height:40px}.eigen-presets button[aria-pressed=true]{border-color:var(--teal);color:#b4faeb;background:#16443e}
+.lesson-visual .eigen-status{border:1px solid #486278;padding:12px;border-radius:8px;background:#102237;color:#f5d6a1;margin:8px 0;font-weight:600}
+.lesson-visual .eigen-status.is-eigen{border-color:#4ca998;color:#acf4df;background:#173c3b}
+@media(max-width:760px){.scaffold-content{padding:13px 14px}.scaffold-example{padding:15px 14px}.scaffold-steps{padding-left:24px}.scaffold-summary-hint{float:none;display:block;margin-left:17px}.lesson-jump button{padding:8px 9px}.eigen-presets{display:flex;flex-wrap:wrap}}
+@media print{.lesson-jump,.eigen-presets{display:none!important}.scaffold-details,.scaffold-content,.prerequisite-links,.scaffold-example,.scaffold-check,.lesson-visual .eigen-status{background:#fff!important;color:#000!important;border-color:#aaa}.scaffold-details summary,.scaffold-details[open]>summary,.scaffold-check h2,.scaffold-example h2,.scaffold-summary-hint,.scaffold-steps,.scaffold-steps li::marker,.prerequisite-links h3{background:#fff!important;color:#000!important}.scaffold-details,.scaffold-example{break-inside:auto}.scaffold-steps li{break-inside:avoid}}

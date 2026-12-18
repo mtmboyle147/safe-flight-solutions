@@ -10,7 +10,7 @@ class FakeNode {constructor(){this.innerHTML='';this.textContent='';this.childre
 const elems=new Map();ctx.document={getElementById(id){if(!elems.has(id))elems.set(id,new FakeNode());return elems.get(id)},querySelectorAll(){return []},createElement(){return new FakeNode()}};
 vm.createContext(ctx);
 const load=name=>vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx,{filename:name});
-load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('visuals.js');load('labs.js');
+load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('foundations.js');load('visuals.js');load('labs.js');
 const {EA_TOPICS:topics,EA_CATALOG:subjects,EA_LABS:labs}=ctx,ids=new Set(topics.map(t=>t.id)),subjectIds=new Set(subjects.map(s=>s.id));
 assert.equal(ids.size,topics.length);assert.equal(subjectIds.size,subjects.length);
 for(const s of subjects)assert.ok(topics.some(t=>t.subject===s.id),s.id);
@@ -26,6 +26,16 @@ for(const t of topics){
  assert.equal(d.names.length,t.formula.split('; ').length,t.id);
  assert.ok(d.names.every(n=>n.length>3),t.id);
  assert.ok(ctx.EA_VISUALS[t.id]||t.lab,t.id+' visual coverage');
+}
+assert.equal(Object.keys(ctx.EA_FOUNDATIONS).length,topics.length);
+for(const t of topics){
+ const f=ctx.EA_FOUNDATIONS[t.id];
+ assert.ok(f,t.id+' foundation missing');
+ assert.ok(f.basics.length>=2&&f.basics.join(' ').split(/\s+/).length>=50,t.id+' insufficient grounding');
+ assert.ok(f.derivation.length>=2,t.id+' missing derivation / reasoning');
+ assert.ok(f.example.length>=3,t.id+' missing worked steps');
+ assert.ok(f.prerequisites.every(id=>id!==t.id&&ids.has(id)),t.id+' invalid prerequisite');
+ assert.ok(f.question.endsWith('?')&&f.answer.length>20,t.id+' starter check');
 }
 assert.equal(Object.keys(ctx.EA_VISUALS).length,94);
 for(const id of Object.keys(ctx.EA_VISUALS))assert.ok(ids.has(id),id);
@@ -76,6 +86,15 @@ assert.deepEqual(Array.from(surface.partials(1,.5)),[5,5]);
 assert.deepEqual(Array.from(surface.partials(0,0)),[0,0]);
 for(const [x,y] of [[-2,-2],[-2,2],[0,0],[1,.5],[2,2],[2,-2]]){surface.drawSurface(testCanvas(),x,y);const [dx,dy]=surface.partials(x,y);near(dx,(surface.temperature(x+1e-4,y)-surface.temperature(x-1e-4,y))/2e-4);near(dy,(surface.temperature(x,y+1e-4)-surface.temperature(x,y-1e-4))/2e-4)}
 assert.deepEqual(JSON.parse(JSON.stringify(surface.multiply([[2,1],[1,3]],[[1,4],[2,1]]))),[[4,9],[7,7]]);
+// Eigenvector example uses A = [[2,1],[1,2]]: angle-dependent multiplication and scaling.
+for(const angle of [0,25,45,90,135,180,225,270,315,360]){
+ const d=surface.eigenMath(angle);
+ near(d.Av[0],2*d.v[0]+d.v[1]);near(d.Av[1],d.v[0]+2*d.v[1]);
+ assert.equal(d.isEigen,[45,135,225,315].includes(angle));
+ if(d.isEigen){near(d.scale,angle%180===45?3:1);near(d.Av[0],d.scale*d.v[0]);near(d.Av[1],d.scale*d.v[1]);}
+ surface.drawEigen(testCanvas(),angle);
+}
+
 // Stub interactive mounting in router test; drawing and math have been checked above.
 ctx.renderEAVisual=()=>{};
 ctx.renderEALab=()=>{};
@@ -85,12 +104,12 @@ function open(hash){ctx.location.hash=hash;router();return elems.get('view').inn
 function checkLinks(html){for(const [,id] of html.matchAll(/href="#topic\/([^"]+)"/g))assert.ok(ids.has(id),id)}
 assert.ok(open('#home').includes('Engineering Academy'));
 for(const s of subjects){let html=open('#subject/'+s.id);assert.ok(html.includes('Available lessons'));checkLinks(html)}
-for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));checkLinks(html)}
+for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));assert.ok(html.includes('Start from the fundamentals'));assert.ok(html.includes('Worked example — step by step'));assert.ok(html.includes('Check your understanding'));assert.ok(html.includes('Beyond the fundamentals'));assert.ok(html.includes('<details class="scaffold-details derivation-details" id="derivation">'));assert.ok(html.includes('<details class="scaffold-details foundation-details" open>'));assert.equal((html.match(/data-jump=/g)||[]).length,6);checkLinks(html)}
 assert.ok(open('#topic/spring-assembly').includes('<a href="#topic/matrices">matrices</a>'));
 assert.ok(open('#topic/fea-workflow').includes('href="#topic/matrices"'));
 assert.ok(open('#labs').includes('Interactive laboratories'));
 assert.ok(open('#progress').includes('My progress'));
 let study=open('#pathway');assert.ok(study.includes('Week 1'));assert.equal((study.match(/data-session=/g)||[]).length,24);checkLinks(study);
-let lesson=open('#topic/matrices');assert.ok(lesson.includes('solution-steps'));assert.ok(lesson.includes('Reveal suggested response'));
+let lesson=open('#topic/matrices');assert.ok(lesson.includes('solution-steps'));assert.ok(lesson.includes('Reveal suggested response'));assert.ok(open('#topic/eigenvalues').includes('(λ−3)(λ−1)=0'));
 
-console.log('PASS:',subjects.length,'subjects,',topics.length,'lessons,',Object.keys(labs).length,'calculator models,',Object.keys(ctx.EA_VISUALS).length,'new visual assignments; all lessons have context, named formulas and a visual or lab; core numerical and drawing checks passed.');
+console.log('PASS:',subjects.length,'subjects,',topics.length,'lessons,',Object.keys(labs).length,'calculator models,',Object.keys(ctx.EA_VISUALS).length,'visual assignments; 106 scaffolded foundations, collapsible derivations, worked examples and starter checks; crosslinks, numerical and drawing checks passed.');
