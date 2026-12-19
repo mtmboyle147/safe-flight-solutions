@@ -94,3 +94,28 @@ input,select{width:100%;min-width:0;max-width:100%;font:inherit;background:#0a1c
 .lesson-visual .eigen-status.is-eigen{border-color:#4ca998;color:#acf4df;background:#173c3b}
 @media(max-width:760px){.scaffold-content{padding:13px 14px}.scaffold-example{padding:15px 14px}.scaffold-steps{padding-left:24px}.scaffold-summary-hint{float:none;display:block;margin-left:17px}.lesson-jump button{padding:8px 9px}.eigen-presets{display:flex;flex-wrap:wrap}}
 @media print{.lesson-jump,.eigen-presets{display:none!important}.scaffold-details,.scaffold-content,.prerequisite-links,.scaffold-example,.scaffold-check,.lesson-visual .eigen-status{background:#fff!important;color:#000!important;border-color:#aaa}.scaffold-details summary,.scaffold-details[open]>summary,.scaffold-check h2,.scaffold-example h2,.scaffold-summary-hint,.scaffold-steps,.scaffold-steps li::marker,.prerequisite-links h3{background:#fff!important;color:#000!important}.scaffold-details,.scaffold-example{break-inside:auto}.scaffold-steps li{break-inside:avoid}}
+/* Extended grounding and worked calculations. */
+.concept-purpose{padding:18px 20px;margin:17px 0 15px;border:1px solid #365a72;border-left:3px solid var(--teal);border-radius:0 10px 10px 0;background:#112b40}
+.concept-purpose h3,.example-objective h3,.example-givens h3,.example-result h3{margin:0 0 9px;color:#b9eee6;font-size:16px;line-height:1.45}
+.concept-purpose p,.advanced-bridge p,.example-step p,.example-objective p,.example-result p{font-size:15px;line-height:1.76;color:#d4e5f1;margin:0 0 12px}
+.concept-purpose p:last-child,.example-step p:last-child,.example-objective p:last-child,.example-result p:last-child{margin-bottom:0}
+.definition-help{font-size:12px!important;color:var(--a-muted)!important;line-height:1.65}
+.term-list{margin:0;padding:4px 17px 9px}.term-list>div{padding:12px 0;border-bottom:1px solid #2d485e}.term-list>div:last-child{border:0}.term-list dt{font-size:14px;color:#a6e5dc;font-weight:700;margin-bottom:4px}.term-list dd{margin:0;color:#d2e1ee;font-size:14px;line-height:1.65}
+.inline-term{display:inline;font:inherit;color:inherit;line-height:inherit;border:0;border-bottom:1px dotted #8ecfc4;background:none;padding:0;cursor:help;text-align:left;overflow-wrap:anywhere}
+.inline-term:hover,.inline-term:focus-visible{color:#c3fff4;outline-offset:2px}.inline-term[aria-expanded=true]{color:#a7f4e3}
+.inline-definition{display:inline;font-size:.94em;color:#addfd7;background:#143a43;border-radius:4px;padding:2px 3px}
+#key-terms{scroll-margin-top:100px}
+.advanced-bridge{margin-bottom:24px}.advanced-bridge h2{margin-bottom:14px}
+.example-objective{padding:0 0 13px;border-bottom:1px solid #38586c;margin-bottom:14px}
+.example-givens{background:#0d2338;border:1px solid #34566e;border-radius:9px;padding:14px 15px;margin-bottom:18px}
+.example-givens dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:12px}.example-givens dl div{min-width:0}.example-givens dt{font-size:12px;color:#a8c9de;margin-bottom:4px}.example-givens dd{font-size:14px;color:#e3f0fc;margin:0;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.example-steps{list-style:none;padding:0;margin:0;counter-reset:worked-step;display:grid;gap:10px}
+.example-steps li{counter-increment:worked-step;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start;gap:12px}
+.example-steps li::before{content:counter(worked-step);color:#abf0e2;background:#163e49;border:1px solid #3c726f;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;margin-top:12px}
+.example-step{min-width:0;padding:14px 15px;border:1px solid #35556a;border-radius:9px;background:#0e2236;overflow-wrap:anywhere}
+.example-step h3{margin:0 0 8px;color:#d9ecfb;font-size:15px;line-height:1.4}
+.calculation-line{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;color:#f5e1b5;border-left:3px solid #d5ab69;background:#172b3b;padding:12px 13px;margin:12px 0;border-radius:0 6px 6px 0}
+.example-step .step-meaning{font-size:14px;color:#b9d8e5}
+.example-result{margin:18px 0 0;padding:15px 16px;border:1px solid #3c786d;background:#153b3e;border-radius:8px}.example-result h3{color:#bbf6e8}
+@media(max-width:760px){.concept-purpose{padding:14px}.example-givens dl{grid-template-columns:1fr}.example-step{padding:12px}.example-steps li{grid-template-columns:24px minmax(0,1fr);gap:8px}.example-steps li::before{width:24px;height:24px;font-size:12px}.calculation-line{font-size:13px;padding:9px}.example-result{padding:12px}}
+@media print{.concept-purpose,.example-givens,.example-step,.example-result,.calculation-line,.inline-definition{background:white!important;color:black!important;border-color:#aaa}.inline-term{color:black!important;border-bottom:none}.concept-purpose p,.advanced-bridge p,.example-step p,.example-result p,.example-objective p,.example-step h3,.example-givens h3,.example-givens dt,.example-givens dd,.term-list dt,.term-list dd,.concept-purpose h3,.example-objective h3,.example-result h3{color:black!important}.definition-help{display:none}.example-steps li{break-inside:avoid}.example-steps li::before{background:white;color:black;border-color:#aaa}}

@@ -10,16 +10,45 @@
   const regexEscape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const idx=topics.flatMap(t=>t.aliases.map(alias=>({alias,id:t.id}))).sort((a,b)=>b.alias.length-a.alias.length);
   const aliasMap=new Map(idx.map(t=>[t.alias.toLowerCase(),t.id]));
-  const aliases=new RegExp('(^|[^\\p{L}\\p{N}])('+idx.map(t=>regexEscape(t.alias)).join('|')+')(?=$|[^\\p{L}\\p{N}])','giu');
-  function linkify(s,self){
-    let result='',last=0;aliases.lastIndex=0;
-    for(const v of s.matchAll(aliases)){
-      const start=v.index+v[1].length,id=aliasMap.get(v[2].toLowerCase());result+=esc(s.slice(last,start));
-      result+=id!==self?'<a href="#topic/'+esc(id)+'">'+esc(v[2])+'</a>':esc(v[2]);
+  // Keep the original deep links; where a term is defined, offer either a
+  // contextual definition on the link or an expandable plain-language note.
+  const termCache=new Map();
+  function termsFor(self){
+    if(termCache.has(self))return termCache.get(self);
+    const glossary=new Map(),local=window.EA_GROUNDING[self]?.terms||[];
+    for(const entry of [...(window.EA_SHARED_TERMS||[]),...local])glossary.set(entry.term.toLowerCase(),entry);
+    const matches=new Map(idx.map(t=>[t.alias.toLowerCase(),t.alias]));
+    const plural={matrix:'matrices',vector:'vectors',scalar:'scalars',eigenvalue:'eigenvalues',eigenvector:'eigenvectors','mode shape':'mode shapes','natural frequency':'natural frequencies','boundary condition':'boundary conditions','partial derivative':'partial derivatives'};
+    for(const [key,entry] of [...glossary]){
+      matches.set(key,entry.term);
+      if(plural[key]&&!glossary.has(plural[key])){glossary.set(plural[key],entry);matches.set(plural[key],plural[key]);}
+    }
+    const pattern=new RegExp('(^|[^\\p{L}\\p{N}])('+[...matches.values()].sort((a,b)=>b.length-a.length).map(regexEscape).join('|')+')(?=$|[^\\p{L}\\p{N}])','giu');
+    const result={glossary,pattern};termCache.set(self,result);return result;
+  }
+  let termSerial=0;
+  function linkify(s,self,showDefinitions=true){
+    let result='',last=0;
+    const {glossary,pattern}=termsFor(self);pattern.lastIndex=0;
+    for(const v of s.matchAll(pattern)){
+      const start=v.index+v[1].length,key=v[2].toLowerCase(),id=self==='material-classes'&&(key==='matrix'||key==='matrices')?null:aliasMap.get(key),definition=showDefinitions?glossary.get(key):null;
+      result+=esc(s.slice(last,start));
+      if(id&&id!==self){
+        result+='<a href="#topic/'+esc(id)+'"'+(definition?' title="'+esc(definition.definition)+'"':'')+'>'+esc(v[2])+'</a>';
+      }else if(definition&&self){
+        const note='term-note-'+(++termSerial);
+        result+='<button type="button" class="inline-term" aria-expanded="false" aria-controls="'+note+'" title="'+esc(definition.definition)+'">'+esc(v[2])+'</button><span class="inline-definition" id="'+note+'" hidden> — '+esc(definition.definition)+'</span>';
+      }else result+=esc(v[2]);
       last=start+v[2].length;
     }
     return result+esc(s.slice(last));
   }
+  view.addEventListener('click',event=>{
+    const term=event.target.closest('.inline-term');
+    if(!term||!view.contains(term))return;
+    const note=document.getElementById(term.getAttribute('aria-controls'));
+    if(note){const expanded=term.getAttribute('aria-expanded')==='true';term.setAttribute('aria-expanded',String(!expanded));note.hidden=expanded;}
+  });
   const route=()=>{const hash=location.hash.slice(1).split('/');return [hash[0]||'home',hash[1]]};
   const subjectTopics=id=>topics.filter(t=>t.subject===id);
   const completed=id=>state.complete.includes(id);
@@ -40,7 +69,7 @@
     view.innerHTML=crumb([['All subjects']])+intro('Explore all subjects','Search the available lessons or choose a discipline. The wider undergraduate and postgraduate syllabus is mapped in each subject.')+'<div class="catalogue-controls"><label>Search topics<input id="search" type="search" placeholder="Matrices, fatigue, thermal stress…"></label><label>Level<select id="level"><option value="all">All levels</option><option value="UG">Undergraduate</option><option value="PG">Postgraduate / advanced</option></select></label></div><div id="search-results"></div>';
     const search=document.getElementById('search'),level=document.getElementById('level'),res=document.getElementById('search-results');
     function filter(){const q=search.value.trim().toLowerCase(),l=level.value;if(!q&&l==='all'){res.innerHTML='<div class="subject-grid">'+subjects.map(card).join('')+'</div>';return}
-      const matches=topics.filter(t=>(l==='all'||t.level.includes(l))&&(!q||[t.title,t.theory,t.formula,t.subject,bySubject.get(t.subject).name,...t.aliases,...(window.EA_CONTEXT[t.id]?.names||[]),window.EA_CONTEXT[t.id]?.context||'',...(window.EA_FOUNDATIONS[t.id]?.basics||[])].join(' ').toLowerCase().includes(q)));
+      const matches=topics.filter(t=>(l==='all'||t.level.includes(l))&&(!q||[t.title,t.theory,t.formula,t.subject,bySubject.get(t.subject).name,...t.aliases,...(window.EA_CONTEXT[t.id]?.names||[]),window.EA_CONTEXT[t.id]?.context||'',...(window.EA_FOUNDATIONS[t.id]?.basics||[]),window.EA_GROUNDING[t.id]?.why||'',window.EA_GROUNDING[t.id]?.deep||'',...(window.EA_GROUNDING[t.id]?.terms||[]).map(d=>d.term+' '+d.definition)].join(' ').toLowerCase().includes(q)));
       res.innerHTML='<p role="status">'+matches.length+' matching lessons</p>'+(matches.length?'<div class="lesson-list">'+matches.map(lessonLink).join('')+'</div>':'<p class="empty-state">No matching available lesson. Try a broader keyword or browse the subject syllabus.</p>');
     }
     search.addEventListener('input',filter);level.addEventListener('change',filter);filter();
@@ -59,15 +88,20 @@
     renderAnswer(state.answers[t.id]??null);
   }
   function foundationSections(t){
-    const f=window.EA_FOUNDATIONS[t.id];if(!f)return {intro:'',derive:'',worked:'',check:''};
-    const paras=xs=>xs.map(p=>'<p>'+linkify(p,t.id)+'</p>').join('');
+    const f=window.EA_FOUNDATIONS[t.id],g=window.EA_GROUNDING[t.id];if(!f||!g)return {intro:'',derive:'',worked:'',check:'',deep:''};
+    const paras=xs=>xs.flatMap(p=>p.split('\n')).map(p=>'<p>'+linkify(p,t.id)+'</p>').join('');
     const list=xs=>'<ol class="scaffold-steps">'+xs.map(p=>'<li>'+linkify(p,t.id)+'</li>').join('')+'</ol>';
     const prereq=f.prerequisites.length?'<div class="prerequisite-links"><h3>Need a reminder?</h3><div class="session-links">'+f.prerequisites.map(id=>'<a class="topic-chip" href="#topic/'+esc(id)+'">'+esc(byId.get(id).title)+'</a>').join('')+'</div></div>':'';
+    const glossary='<details class="scaffold-details glossary-details" id="key-terms"><summary>Key terms & definitions <span class="scaffold-summary-hint">'+g.terms.length+' terms</span></summary><dl class="term-list">'+g.terms.map(({term,definition})=>'<div><dt>'+esc(term)+'</dt><dd>'+linkify(definition,t.id,false)+'</dd></div>').join('')+'</dl></details>';
+    const enhanced=window.EA_EXAMPLE_STEPS[t.id];
+    const givens=enhanced?'<div class="example-givens"><h3>Given information</h3><dl>'+enhanced.given.map(([name,value])=>'<div><dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl></div>':'';
+    const steps=enhanced?enhanced.steps.map(([heading,explain,calc,meaning])=>'<li><div class="example-step"><h3>'+esc(heading)+'</h3><p>'+linkify(explain,t.id)+'</p><div class="calculation-line">'+esc(calc)+'</div><p class="step-meaning">'+linkify(meaning,t.id)+'</p></div></li>').join(''):f.example.map((p,i)=>'<li><div class="example-step"><p>'+linkify(p,t.id)+'</p></div></li>').join('');
     return {
-      intro:'<section class="lesson-block scaffold-foundation" id="fundamentals"><h2>Start from the fundamentals</h2>'+prereq+'<details class="scaffold-details foundation-details" open><summary>Understand the concept</summary><div class="scaffold-content">'+paras(f.basics)+'</div></details></section>',
+      intro:'<section class="lesson-block scaffold-foundation" id="fundamentals"><h2>Start from the fundamentals</h2>'+prereq+'<div class="concept-purpose"><h3>Why do we need this?</h3>'+paras([g.why])+'</div><details class="scaffold-details foundation-details" open><summary>Understand the concept</summary><div class="scaffold-content">'+paras(f.basics)+'</div></details>'+glossary+'<p class="definition-help">Select dotted technical terms to reveal their meaning. Linked terms open the related lesson; hover over defined links for a short explanation.</p></section>',
       derive:'<details class="scaffold-details derivation-details" id="derivation"><summary>Derivation & equation rearrangement <span class="scaffold-summary-hint">'+f.derivation.length+' steps</span></summary><div class="scaffold-content">'+list(f.derivation)+'</div></details>',
-      worked:'<section class="lesson-block scaffold-example" id="worked-example"><h2>Worked example — step by step</h2>'+list(f.example)+'</section>',
-      check:'<section class="scaffold-check"><h2>Check your understanding</h2><p>'+linkify(f.question,t.id)+'</p><details class="scaffold-details"><summary>Reveal explanation</summary><div class="scaffold-content"><p>'+linkify(f.answer,t.id)+'</p></div></details></section>'
+      worked:'<section class="lesson-block scaffold-example" id="worked-example"><h2>Worked example — step by step</h2><div class="example-objective"><h3>What are we trying to find?</h3><p>'+linkify(g.goal,t.id)+'</p></div>'+givens+'<ol class="example-steps">'+steps+'</ol><div class="example-result"><h3>Result & engineering meaning</h3><p>'+linkify(g.result,t.id)+'</p></div></section>',
+      check:'<section class="scaffold-check"><h2>Check your understanding</h2><p>'+linkify(f.question,t.id)+'</p><details class="scaffold-details"><summary>Reveal explanation</summary><div class="scaffold-content"><p>'+linkify(f.answer,t.id)+'</p></div></details></section>',
+      deep:'<section class="lesson-block advanced-bridge"><h2>Beyond the fundamentals</h2>'+paras([g.deep])+'<details class="scaffold-details"><summary>Technical summary</summary><div class="scaffold-content"><p>'+linkify(t.theory,t.id)+'</p></div></details></section>'
     };
   }
   function topic(t){
@@ -78,14 +112,14 @@
     const equations=detail?'<div class="equation-list">'+parts.map((p,i)=>'<div class="equation-card"><h3>'+linkify(detail.names[i],t.id)+'</h3><div class="equation-expression">'+esc(p)+'</div></div>').join('')+'</div><div class="notation"><h3>Symbols & notation</h3><p>'+linkify(detail.symbols,t.id)+'</p></div>':'<div class="formula">'+esc(t.formula)+'</div>';
     const solution=t.steps?.length?'<ol class="solution-steps">'+t.steps.map(step=>'<li>'+linkify(step,t.id)+'</li>').join('')+'</ol>':'';
     const recall=t.recall?(()=>{const q=t.recall.indexOf('?');return q>=0?'<section class="recall"><h2>Technical recall</h2><p>'+linkify(t.recall.slice(0,q+1),t.id)+'</p><details><summary>Reveal suggested response</summary><p>'+linkify(t.recall.slice(q+1).trim(),t.id)+'</p></details></section>':'<section class="recall"><h2>Portfolio / technical recall</h2><p>'+linkify(t.recall,t.id)+'</p></section>'})():'';
-    view.innerHTML=crumb([['All subjects','#subjects'],[s.name,'#subject/'+s.id],[t.title]])+'<div class="lesson-layout"><article class="lesson-body"><div class="lesson-head"><div class="level">'+esc(t.level==='UG'?'Undergraduate':t.level==='PG'?'Postgraduate / advanced':'Undergraduate & postgraduate bridge')+' · '+esc(s.name)+'</div><h1>'+esc(t.title)+'</h1><div class="button-row"><button type="button" id="mark" class="primary-button">'+(completed(t.id)?'✓ Completed · Undo':'Mark lesson complete')+'</button><button type="button" class="secondary-button" id="print">Print lesson</button></div><p id="complete-status" class="status-line" role="status">'+(completed(t.id)?'Saved as completed.':'')+'</p></div><nav class="lesson-jump" aria-label="Lesson sections"><button type="button" data-jump="fundamentals">Fundamentals</button><button type="button" data-jump="'+(window.EA_VISUALS[t.id]?'topic-visual':'interactive')+'">Visual / lab</button><button type="button" data-jump="equations">Equations</button><button type="button" data-jump="worked-example">Example</button><button type="button" data-jump="engineering-depth">Engineering context</button><button type="button" data-jump="knowledge-check">Quiz</button></nav>'+foundation.intro+'<div id="topic-visual"></div><section class="lesson-block equation-block" id="equations"><h2>Key relationships & equations</h2>'+equations+foundation.derive+'</section>'+foundation.worked+foundation.check+'<div id="engineering-depth"><section class="lesson-block"><h2>Beyond the fundamentals</h2><p>'+linkify(t.theory,t.id)+'</p></section>'+context+'</div><details class="scaffold-details additional-example"><summary>Additional revision example</summary><div class="scaffold-content"><p>'+linkify(t.example,t.id)+'</p>'+solution+'</div></details><section class="lesson-block caution"><h2>Assumptions & limitations</h2><p>'+linkify(t.caution,t.id)+'</p></section><div id="interactive"></div>'+recall+'<div id="knowledge-check"></div><section class="references"><h2>Further reading</h2><ul>'+window.EA_REFERENCES.filter(r=>r[2].split(',').includes(s.id)).map(r=>'<li>'+(r[1]?'<a href="'+esc(r[1])+'" target="_blank" rel="noopener noreferrer">'+esc(r[0])+'</a>':esc(r[0]))+'</li>').join('')+'<li>Original teaching summary and educational example; check applicability and appropriate reference data before using equations in practice.</li></ul></section><div class="lesson-footer">'+(pos>0?'<a class="secondary-button" href="#topic/'+ts[pos-1].id+'">← Previous lesson</a>':'<a class="secondary-button" href="#subject/'+s.id+'">← Subject overview</a>')+(pos<ts.length-1?'<a class="primary-button" href="#topic/'+ts[pos+1].id+'">Next lesson →</a>':'<a class="primary-button" href="#subjects">All subjects →</a>')+'</div></article><aside class="topic-aside"><h2>Related topics</h2>'+related.map(r=>'<a href="#topic/'+r.id+'">'+esc(r.title)+' →</a>').join('')+'<h2 style="margin-top:20px">In this subject</h2>'+ts.filter(r=>r.id!==t.id).map(r=>'<a href="#topic/'+r.id+'">'+esc(r.title)+'</a>').join('')+'</aside></div>';
+    view.innerHTML=crumb([['All subjects','#subjects'],[s.name,'#subject/'+s.id],[t.title]])+'<div class="lesson-layout"><article class="lesson-body"><div class="lesson-head"><div class="level">'+esc(t.level==='UG'?'Undergraduate':t.level==='PG'?'Postgraduate / advanced':'Undergraduate & postgraduate bridge')+' · '+esc(s.name)+'</div><h1>'+esc(t.title)+'</h1><div class="button-row"><button type="button" id="mark" class="primary-button">'+(completed(t.id)?'✓ Completed · Undo':'Mark lesson complete')+'</button><button type="button" class="secondary-button" id="print">Print lesson</button></div><p id="complete-status" class="status-line" role="status">'+(completed(t.id)?'Saved as completed.':'')+'</p></div><nav class="lesson-jump" aria-label="Lesson sections"><button type="button" data-jump="fundamentals">Fundamentals</button><button type="button" data-jump="key-terms">Key terms</button><button type="button" data-jump="'+(window.EA_VISUALS[t.id]?'topic-visual':'interactive')+'">Visual / lab</button><button type="button" data-jump="equations">Equations</button><button type="button" data-jump="worked-example">Example</button><button type="button" data-jump="engineering-depth">Deeper theory</button><button type="button" data-jump="knowledge-check">Quiz</button></nav>'+foundation.intro+'<div id="topic-visual"></div><section class="lesson-block equation-block" id="equations"><h2>Key relationships & equations</h2>'+equations+foundation.derive+'</section>'+foundation.worked+foundation.check+'<div id="engineering-depth">'+foundation.deep+context+'</div><details class="scaffold-details additional-example"><summary>Additional revision example</summary><div class="scaffold-content"><p>'+linkify(t.example,t.id)+'</p>'+solution+'</div></details><section class="lesson-block caution"><h2>Assumptions & limitations</h2><p>'+linkify(t.caution,t.id)+'</p></section><div id="interactive"></div>'+recall+'<div id="knowledge-check"></div><section class="references"><h2>Further reading</h2><ul>'+window.EA_REFERENCES.filter(r=>r[2].split(',').includes(s.id)).map(r=>'<li>'+(r[1]?'<a href="'+esc(r[1])+'" target="_blank" rel="noopener noreferrer">'+esc(r[0])+'</a>':esc(r[0]))+'</li>').join('')+'<li>Original teaching summary and educational example; check applicability and appropriate reference data before using equations in practice.</li></ul></section><div class="lesson-footer">'+(pos>0?'<a class="secondary-button" href="#topic/'+ts[pos-1].id+'">← Previous lesson</a>':'<a class="secondary-button" href="#subject/'+s.id+'">← Subject overview</a>')+(pos<ts.length-1?'<a class="primary-button" href="#topic/'+ts[pos+1].id+'">Next lesson →</a>':'<a class="primary-button" href="#subjects">All subjects →</a>')+'</div></article><aside class="topic-aside"><h2>Related topics</h2>'+related.map(r=>'<a href="#topic/'+r.id+'">'+esc(r.title)+' →</a>').join('')+'<h2 style="margin-top:20px">In this subject</h2>'+ts.filter(r=>r.id!==t.id).map(r=>'<a href="#topic/'+r.id+'">'+esc(r.title)+'</a>').join('')+'</aside></div>';
     document.querySelectorAll('[data-jump]').forEach(button=>button.onclick=()=>{const target=document.getElementById(button.dataset.jump);if(target){if(target.tagName==='DETAILS')target.open=true;target.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
     document.getElementById('print').onclick=()=>window.print();document.getElementById('mark').onclick=()=>{if(completed(t.id))state.complete=state.complete.filter(id=>id!==t.id);else state.complete.push(t.id);save();document.getElementById('mark').textContent=completed(t.id)?'✓ Completed · Undo':'Mark lesson complete';document.getElementById('complete-status').textContent=completed(t.id)?'Saved as completed.':'Completion removed.'};
     if(window.EA_VISUALS[t.id])renderEAVisual(document.getElementById('topic-visual'),t.id);if(t.lab)renderEALab(document.getElementById('interactive'),t.lab);quiz(document.getElementById('knowledge-check'),t);
     document.title=t.title+' | Engineering Academy';
   }
   let printOpened=[];
-  window.addEventListener('beforeprint',()=>{printOpened=[...document.querySelectorAll('.derivation-details:not([open]),.foundation-details:not([open]),.additional-example:not([open])')];printOpened.forEach(d=>d.open=true)});
+  window.addEventListener('beforeprint',()=>{printOpened=[...document.querySelectorAll('.derivation-details:not([open]),.foundation-details:not([open]),.glossary-details:not([open]),.advanced-bridge details:not([open]),.additional-example:not([open])')];printOpened.forEach(d=>d.open=true)});
   window.addEventListener('afterprint',()=>{printOpened.forEach(d=>d.open=false);printOpened=[]});
   function labs(){const ts=topics.filter((t,i)=>t.lab&&topics.findIndex(a=>a.lab===t.lab)===i);view.innerHTML=crumb([['Interactive labs']])+intro('Interactive laboratories','Experiment with engineering relationships. Adjust numerical inputs and compare the calculated results and graphs with worked examples. These models are illustrative, not design or certification tools.')+'<div class="subject-grid">'+ts.map(t=>'<a class="subject-card" href="#topic/'+t.id+'"><div class="section-kicker">'+esc(bySubject.get(t.subject).name)+'</div><h3>'+esc(labTools[t.lab].title)+'</h3><p>'+esc(labTools[t.lab].intro)+'</p><div class="card-meta"><span>'+esc(t.level)+'</span><strong>Open lab →</strong></div></a>').join('')+'</div>'}
   function pathwayPage(){

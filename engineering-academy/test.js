@@ -10,7 +10,7 @@ class FakeNode {constructor(){this.innerHTML='';this.textContent='';this.childre
 const elems=new Map();ctx.document={getElementById(id){if(!elems.has(id))elems.set(id,new FakeNode());return elems.get(id)},querySelectorAll(){return []},createElement(){return new FakeNode()}};
 vm.createContext(ctx);
 const load=name=>vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx,{filename:name});
-load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('foundations.js');load('visuals.js');load('labs.js');
+load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('foundations.js');load('grounding.js');load('examples.js');load('visuals.js');load('labs.js');
 const {EA_TOPICS:topics,EA_CATALOG:subjects,EA_LABS:labs}=ctx,ids=new Set(topics.map(t=>t.id)),subjectIds=new Set(subjects.map(s=>s.id));
 assert.equal(ids.size,topics.length);assert.equal(subjectIds.size,subjects.length);
 for(const s of subjects)assert.ok(topics.some(t=>t.subject===s.id),s.id);
@@ -28,6 +28,18 @@ for(const t of topics){
  assert.ok(ctx.EA_VISUALS[t.id]||t.lab,t.id+' visual coverage');
 }
 assert.equal(Object.keys(ctx.EA_FOUNDATIONS).length,topics.length);
+assert.equal(Object.keys(ctx.EA_GROUNDING).length,topics.length);
+let definitionCount=0;
+for(const t of topics){
+ const g=ctx.EA_GROUNDING[t.id];
+ assert.ok(g&&g.why.split(/\s+/).length>=25&&g.deep.split(/\s+/).length>=35,t.id+' grounding and advanced connection');
+ assert.ok(g.terms.length>=3&&g.terms.every(d=>d.term&&d.definition.length>12),t.id+' term definitions');
+ assert.equal(new Set(g.terms.map(d=>d.term.toLowerCase())).size,g.terms.length,t.id+' duplicate terms');
+ assert.ok(g.goal&&g.result,t.id+' worked example goal and interpretation');
+ definitionCount+=g.terms.length;
+ const enhanced=ctx.EA_EXAMPLE_STEPS[t.id];
+ if(enhanced)assert.ok(enhanced.given.length>=2&&enhanced.steps.every(d=>d.length===4&&d.every(Boolean)),t.id+' enhanced calculation steps');
+}
 for(const t of topics){
  const f=ctx.EA_FOUNDATIONS[t.id];
  assert.ok(f,t.id+' foundation missing');
@@ -104,12 +116,16 @@ function open(hash){ctx.location.hash=hash;router();return elems.get('view').inn
 function checkLinks(html){for(const [,id] of html.matchAll(/href="#topic\/([^"]+)"/g))assert.ok(ids.has(id),id)}
 assert.ok(open('#home').includes('Engineering Academy'));
 for(const s of subjects){let html=open('#subject/'+s.id);assert.ok(html.includes('Available lessons'));checkLinks(html)}
-for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));assert.ok(html.includes('Start from the fundamentals'));assert.ok(html.includes('Worked example — step by step'));assert.ok(html.includes('Check your understanding'));assert.ok(html.includes('Beyond the fundamentals'));assert.ok(html.includes('<details class="scaffold-details derivation-details" id="derivation">'));assert.ok(html.includes('<details class="scaffold-details foundation-details" open>'));assert.equal((html.match(/data-jump=/g)||[]).length,6);checkLinks(html)}
-assert.ok(open('#topic/spring-assembly').includes('<a href="#topic/matrices">matrices</a>'));
+for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));assert.ok(html.includes('Start from the fundamentals'));assert.ok(html.includes('Worked example — step by step'));assert.ok(html.includes('Check your understanding'));assert.ok(html.includes('Beyond the fundamentals'));assert.ok(html.includes('<details class="scaffold-details derivation-details" id="derivation">'));assert.ok(html.includes('<details class="scaffold-details foundation-details" open>'));assert.equal((html.match(/data-jump=/g)||[]).length,7);assert.ok(html.includes('Why do we need this?'));assert.ok(html.includes('Key terms & definitions'));assert.ok(html.includes('Result & engineering meaning'));assert.ok(html.includes('example-steps'));assert.ok(html.includes('advanced-bridge'));checkLinks(html)}
+assert.ok(open('#topic/spring-assembly').match(/<a href="#topic\/matrices"[^>]*>matrices<\/a>/));
 assert.ok(open('#topic/fea-workflow').includes('href="#topic/matrices"'));
 assert.ok(open('#labs').includes('Interactive laboratories'));
 assert.ok(open('#progress').includes('My progress'));
 let study=open('#pathway');assert.ok(study.includes('Week 1'));assert.equal((study.match(/data-session=/g)||[]).length,24);checkLinks(study);
-let lesson=open('#topic/matrices');assert.ok(lesson.includes('solution-steps'));assert.ok(lesson.includes('Reveal suggested response'));assert.ok(open('#topic/eigenvalues').includes('(λ−3)(λ−1)=0'));
+let lesson=open('#topic/matrices');assert.ok(lesson.includes('solution-steps'));assert.ok(lesson.includes('Reveal suggested response'));let eigen=open('#topic/eigenvalues');
+assert.ok(eigen.includes('(λ−3)(λ−1)=0'));assert.ok(eigen.includes('1.59 Hz')&&eigen.includes('Why do we need this?')&&eigen.includes('resonance')&&eigen.includes('calculation-line'));
+let numerical=open('#topic/numerical');assert.ok(numerical.includes('Closed-form solution')&&numerical.includes('0.25%')&&numerical.includes('Given information'));
+assert.ok(eigen.includes('inline-term')&&eigen.includes('aria-controls="term-note-'));
+for(const html of [eigen,numerical]){const targets=[...html.matchAll(/aria-controls="(term-note-\d+)"/g)].map(m=>m[1]);const notes=[...html.matchAll(/id="(term-note-\d+)"/g)].map(m=>m[1]);assert.deepEqual(targets,notes);assert.equal(new Set(notes).size,notes.length)}
 
-console.log('PASS:',subjects.length,'subjects,',topics.length,'lessons,',Object.keys(labs).length,'calculator models,',Object.keys(ctx.EA_VISUALS).length,'visual assignments; 106 scaffolded foundations, collapsible derivations, worked examples and starter checks; crosslinks, numerical and drawing checks passed.');
+console.log('PASS:',subjects.length,'subjects,',topics.length,'lessons,',Object.keys(labs).length,'calculator models,',Object.keys(ctx.EA_VISUALS).length,'visual assignments; 106 grounded foundations and advanced bridges; '+definitionCount+' topic definitions; structured examples, crosslinks, numerical and drawing checks passed.');
