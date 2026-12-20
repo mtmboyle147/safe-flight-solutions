@@ -1,0 +1,69 @@
+(() => {
+ const K=window.SFS_KNOWLEDGE,section=document.body.dataset.section,view=document.getElementById("knowledge-view");
+ const html=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const url=a=>html(a.url), link=a=>'<a href="'+url(a)+'">'+html(a.title)+'</a>';
+ const articleCard=a=>'<a class="kb-card" href="'+url(a)+'"><span class="kb-meta">'+html(a.section+' · '+a.topic)+'</span><h3>'+html(a.title)+'</h3><p>'+html(a.description)+'</p></a>';
+ const list=as=>as.map(a=>'<li>'+link(a)+' <span class="kb-meta"> · '+html(a.section)+'</span></li>').join("");
+ const termURL=t=>"../knowledge/#term/"+t.id;
+ const lessonGroups=()=>window.SFS_CURRICULUM[section].map(g=>{
+   const linked=g.links.map(id=>K.byId.get(id));return '<section class="kb-card"><span class="kb-meta">'+html(g.level)+'</span><h3>'+html(g.title)+'</h3><p>'+html(g.topics)+'</p>'+(linked.length?'<h4>Available reading</h4><ul>'+list(linked)+'</ul>':'<p class="kb-meta">Full lessons planned</p>')+'</section>';
+ }).join("");
+ const portal=()=>'<div class="kb-intro"><h1>'+ (section==="maths"?"Maths":"Physics")+'</h1><p class="lead">'+(section==="maths"?"Rebuild mathematical understanding from foundations to the methods that describe physical systems.":"Explore the laws of nature, their mathematical foundations and their engineering implications.")+'</p></div><h2>Start exploring</h2><div class="kb-grid">'+K.articles.filter(a=>a.section.toLowerCase()===section).map(articleCard).join("")+'</div><h2>Curriculum</h2><p class="kb-muted">Planned coverage alongside available reading. Engineering refreshers and extended lessons remain available at their original addresses.</p><div class="kb-grid">'+lessonGroups()+'</div>';
+ function groupedLinks(as){return ['Maths','Physics','Engineering Academy'].map(s=>{const group=as.filter(a=>a.section===s);return group.length?'<div><h3>'+html(s)+'</h3><ul>'+list(group)+'</ul></div>':""}).join("");}
+ function article(a){
+  // Link the first textual mention of each explicitly defined chapter term.
+  // Escape every text segment before writing HTML; definitions remain available on touch.
+  const seen=new Set(), ownTerms=a.terms.map(([n,d])=>({n,d,term:K.library.find(t=>K.normal(t.name)===K.normal(n))})).sort((a,b)=>b.n.length-a.n.length);
+  const pattern=new RegExp("\\b(?:"+ownTerms.map(x=>x.n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\b","gi");
+  function prose(p){let out="",last=0;for(const m of p.matchAll(pattern)){out+=html(p.slice(last,m.index));const t=ownTerms.find(x=>K.normal(x.n)===K.normal(m[0]));out+=seen.has(t.n)?html(m[0]):'<a class="kb-term" href="'+html(termURL(t.term))+'" title="'+html(t.d)+'">'+html(m[0])+'</a>';seen.add(t.n);last=m.index+m[0].length;}return out+html(p.slice(last));}
+
+  const terms=a.terms.map(([n,d])=>{const t=K.library.find(t=>K.normal(t.name)===K.normal(n));return '<details><summary><a href="'+html(termURL(t))+'">'+html(n)+'</a></summary><p>'+html(d)+'</p></details>';}).join("");
+  const equations=a.equations.map(([n,e,nt,m])=>'<div class="kb-equation"><h3>'+html(n)+'</h3><div class="kb-math">'+html(e)+'</div><p>'+html(nt)+'</p><p>'+html(m)+'</p></div>').join("");
+  view.innerHTML='<a href="#">← '+html(a.section)+'</a><article class="kb-article"><div class="kb-intro"><span class="kb-meta">'+html(a.topic)+'</span><h1>'+html(a.title)+'</h1><p class="lead">'+html(a.description)+'</p></div><section class="kb-panel"><h2>Prerequisite reading</h2><ul>'+list(a.prerequisites.map(id=>K.byId.get(id)))+'</ul></section><nav aria-label="On this page" class="kb-toc"><h2>In this lesson</h2>'+a.sections.map(([t],i)=>'<button type="button" data-jump="section-'+i+'">'+html(t)+'</button>').join("")+'<button type="button" data-jump="demo">Interactive exploration</button></nav>'+a.sections.map(([t,paras],i)=>'<section id="section-'+i+'"><h2>'+html(t)+'</h2>'+paras.map(p=>'<p>'+prose(p)+'</p>').join("")+'</section>').join("")+'<section><h2>Key equations</h2>'+equations+'</section><section id="demo"><h2>Interactive exploration</h2><div id="model"></div></section><section><h2>Check your understanding</h2><details><summary>'+html(a.exercise[0])+'</summary><p>'+html(a.exercise[1])+'</p></details></section><section><h2>Glossary</h2>'+terms+'</section><section><h2>Related concepts and applications</h2>'+groupedLinks(K.related(a.id))+'</section></article>';
+  view.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:"smooth"})));
+  window.SFS_DEMOS.mount(document.getElementById("model"),a.demo);
+ }
+ const filterForm=(placeholder)=>'<label for="kb-filter">Filter results</label><input id="kb-filter" type="search" placeholder="'+html(placeholder)+'" autocomplete="off"><div id="kb-results" aria-live="polite"></div>';
+ function glossary(){
+  view.innerHTML='<div class="kb-intro"><h1>Glossary</h1><p class="lead">Definitions and article references, with distinct meanings retained in context.</p></div>'+filterForm("Find a term or definition");
+  const input=document.getElementById("kb-filter"),results=document.getElementById("kb-results");
+  function draw(){const ts=K.library.filter(t=>K.matches(input.value,t.name+" "+t.definitions.map(d=>d.text).join(" ")));results.innerHTML='<p class="kb-meta">'+ts.length+' terms</p><div class="kb-grid">'+ts.map(t=>'<a class="kb-card" href="'+html(termURL(t))+'"><h3>'+html(t.name)+'</h3><p>'+html(t.definitions[0].text)+'</p><span class="kb-meta">'+t.articles.size+' linked articles</span></a>').join("")+'</div>'}
+  input.addEventListener("input",draw);draw();
+ }
+ function term(t){
+  if(!t){notFound();return;}
+  view.innerHTML='<a href="#glossary">← Glossary</a><div class="kb-intro"><h1>'+html(t.name)+'</h1></div><h2>Definitions in context</h2>'+t.definitions.map(d=>'<section class="kb-panel"><p>'+html(d.text)+'</p>'+(d.articles.size?'<ul>'+list([...d.articles].map(id=>K.byId.get(id)))+'</ul>':'<p class="kb-meta">Shared definition</p>')+'</section>').join("")+'<h2>Articles that define or mention this term</h2><p class="kb-muted">References include explicit definitions and exact text matches in the indexed lesson content.</p>'+groupedLinks([...t.articles].map(id=>K.byId.get(id)));
+ }
+ function equationCard(e){return '<section class="kb-equation"><span class="kb-meta">'+html(e.topic)+'</span><h3>'+html(e.name)+'</h3><div class="kb-math">'+html(e.expression)+'</div>'+e.entries.map(x=>'<details><summary>'+html(K.byId.get(x.article).title)+'</summary><p>'+html(x.notation)+'</p><p>'+html(x.meaning)+'</p>'+link(K.byId.get(x.article))+'</details>').join("")+'</section>'}
+ function equations(){
+  view.innerHTML='<div class="kb-intro"><h1>Equation library</h1><p class="lead">Find named equations, inspect their notation and limitations, and follow them to the full lessons.</p></div><label for="kb-sort">Group by</label><select id="kb-sort"><option value="topic">Topic</option><option value="name">Alphabetical</option></select>'+filterForm("Find an equation, symbol or topic");
+  const input=document.getElementById("kb-filter"),sort=document.getElementById("kb-sort"),results=document.getElementById("kb-results");
+  function draw(){const es=K.equations.filter(e=>K.matches(input.value,[e.name,e.expression,e.topic,...e.entries.map(x=>x.notation+" "+x.meaning)].join(" "))).sort((a,b)=>a[sort.value].localeCompare(b[sort.value])||a.name.localeCompare(b.name));
+   let last="";results.innerHTML='<p class="kb-meta">'+es.length+' equations</p>'+es.map(e=>{const key=sort.value==="topic"?e.topic:e.name[0].toUpperCase(),head=key===last?"":'<h2>'+html(key)+'</h2>';last=key;return head+equationCard(e)}).join("");
+  }input.addEventListener("input",draw);sort.addEventListener("change",draw);draw();
+ }
+ function search(initial=""){
+  view.innerHTML='<div class="kb-intro"><h1>Search the knowledge base</h1><p class="lead">Search across maths, physics, the Engineering Academy, the glossary and equations.</p></div><form id="kb-search" role="search"><label for="kb-query">Search query</label><div class="kb-search-row"><input id="kb-query" type="search" placeholder="Try eigenvalues, heat equation or quantum" autocomplete="off"><button type="submit">Search</button></div></form><div id="kb-results" aria-live="polite"></div>';
+  const input=document.getElementById("kb-query"),results=document.getElementById("kb-results");input.value=initial;
+  function draw(){const q=input.value.trim();if(!q){results.innerHTML='<p class="kb-muted">Enter a topic, term, equation or application.</p>';return;}
+   const r=K.search(q),n=Object.values(r).reduce((sum,x)=>sum+x.length,0);
+   results.innerHTML='<p class="kb-meta">'+n+' matches</p>'+(n===0?'<p>No matching results. Try a broader search.</p>':'')+
+    (r.articles.length?'<h2>Articles ('+r.articles.length+')</h2><div class="kb-grid">'+r.articles.map(articleCard).join("")+'</div>':'')+
+    (r.terms.length?'<h2>Glossary ('+r.terms.length+')</h2><ul>'+r.terms.map(t=>'<li><a href="'+html(termURL(t))+'">'+html(t.name)+'</a> — '+html(t.definitions[0].text)+'</li>').join("")+'</ul>':'')+
+    (r.equations.length?'<h2>Equations ('+r.equations.length+')</h2>'+r.equations.map(equationCard).join(""):'')+
+    (r.curriculum.length?'<h2>Curriculum topics ('+r.curriculum.length+')</h2>'+r.curriculum.map(g=>'<div class="kb-panel"><h3><a href="../'+html(g.section)+'/">'+html(g.title)+'</a></h3><p>'+html(g.topics)+'</p></div>').join(""):'')+
+    (r.apps.length?'<h2>Apps</h2><div class="kb-grid">'+r.apps.map(a=>'<a class="kb-card" href="'+url(a)+'"><h3>'+html(a.title)+'</h3><p>'+html(a.description)+'</p></a>').join("")+'</div>':'');
+  }
+  input.addEventListener("input",draw);document.getElementById("kb-search").addEventListener("submit",e=>{e.preventDefault();location.hash="search/"+encodeURIComponent(input.value.trim());});draw();
+ }
+ function notFound(){view.innerHTML='<h1>Article not found</h1><p><a href="#">Return to overview</a></p>'}
+ function render(){
+  const raw=location.hash.slice(1);const [page,...rest]=raw.split("/");const id=rest.join("/");
+  if(page==="main"){view.focus();return;}
+  if(section==="knowledge"){if(page==="term")term(K.termById.get(id));else if(page==="equations")equations();else if(page==="glossary")glossary();else {let q="";try{q=decodeURIComponent(id)}catch{}search(q)}}
+  else if(page==="article"){const a=K.byId.get((section==="maths"?"math:":"phys:")+id);if(a&&a.sections&&a.section.toLowerCase()===section)article(a);else notFound()}
+  else if(!page) view.innerHTML=portal();else notFound();
+  document.title=(view.querySelector("h1")?.textContent||"Knowledge base")+" | Safe Flight Solutions";window.scrollTo(0,0);view.focus({preventScroll:true});
+ }
+ window.addEventListener("hashchange",render);render();
+})();
