@@ -40,3 +40,25 @@
 .kb-article[data-teaching="zero-to-hero"] section p{line-height:1.73}.kb-article[data-teaching="zero-to-hero"] section h2{margin-bottom:14px}
 @media(max-width:520px){.kb-teach-figure{padding:11px}.kb-teach-illustration{padding:7px}.kb-teach-figure figcaption{font-size:.88rem}.kb-teach-node strong{font-size:1.08rem}.kb-teach-table td,.kb-teach-table th{font-size:.82rem;padding:8px 5px}.kb-teach-sum-mid{gap:7px}.kb-teach-sum-mid small{max-width:68px;font-size:.75rem}.kb-teach-sets div{padding:7px;border-radius:7px}.kb-teach-sets span,.kb-teach-sets strong{font-size:.83rem}.kb-teach-legend{font-size:.8rem}}
 @media print{.kb-teach-figure{break-inside:avoid}}
+
+.kb-zero-figure .kb-teach-legend{margin-bottom:15px}
+.kb-zero-figure .kb-teach-svg{margin-bottom:12px}
+.kb-zero-figure .kb-teach-node strong{font-size:1.08rem}
+.kb-zero-figure .kb-teach-node span{font-size:.87rem}
+.kb-zero-figure .kb-teach-flow{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+.kb-zero-prereqs h2{font-size:1.15rem;margin:0 0 8px}
+.kb-zero-prereqs ul{margin:8px 0}
+.kb-article .deep-section{border-top:1px solid #35516d;padding-top:18px}
+.kb-article .deep-equation,.kb-article .deep-figure,.kb-article .scaffold-example,.kb-article .deep-derivation,.kb-article .deep-check{border:1px solid #35516d;background:#0e2338;border-radius:10px;padding:15px;margin:14px 0;min-width:0}
+.kb-article .deep-table-wrap{overflow-x:auto}
+.kb-article .deep-table{width:100%;border-collapse:collapse}
+.kb-article .deep-table th,.kb-article .deep-table td{border:1px solid #35516d;padding:7px;text-align:left}
+.kb-article .deep-math,.kb-article .calculation-line{overflow-x:auto}
+.kb-article .deep-figure canvas,.kb-article .lesson-visual canvas,.kb-article .interactive-visual canvas{max-width:100%;height:auto;display:block}
+.kb-article .deep-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px 14px}
+.kb-article .deep-controls input,.kb-article .visual-controls input{width:100%;accent-color:#78b9ff;padding:0}
+.kb-article .deep-model-readout,.kb-article .example-result{color:#91e7d6;border-left:3px solid #75dfc3;padding:10px;margin-top:10px}
+.kb-article .deep-caption{font-size:.9rem;color:#bad0e5}
+.kb-article .scaffold-details summary{cursor:pointer;color:#a7d4f4;font-weight:650}
+.kb-article .example-steps li{margin:12px 0;padding:6px 0}
+@media(max-width:500px){.kb-zero-figure .kb-teach-flow{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}.kb-zero-figure .kb-teach-node strong{font-size:.98rem}}

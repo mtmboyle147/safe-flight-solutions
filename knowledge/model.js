@@ -26,13 +26,13 @@
   const d=window.EA_CONTEXT[t.id],g=window.EA_GROUNDING[t.id],f=window.EA_FOUNDATIONS[t.id],extra=window.EA_INTERPRETATION?.[t.id];
   const article={id:"eng:"+t.id,section:"Engineering Academy",topic:subjects.get(t.subject),title:t.title,description:t.theory,aliases:t.aliases,url:"../engineering-academy/index.html#topic/"+t.id,
    related:[...t.related.map(x=>"eng:"+x),...new Set([...(window.SFS_TOPIC_OWNERSHIP?.[t.id]?.links||[]),...(extra?.links||[])])],prerequisites:(f?.prerequisites||[]).map(x=>"eng:"+x),
-   body:[t.theory,t.formula,t.example,t.caution,d?.context,d?.symbols,g?.why,g?.deep,...(f?.basics||[]),...(f?.derivation||[]),...(f?.example||[]),extra?.mechanism,extra?.implication,extra?.visual,...(extra?.terms||[]).flatMap(d=>[d.term,d.definition])].join(" ")};
+   body:[t.theory,t.formula,t.example,t.caution,d?.context,d?.symbols,g?.why,g?.deep,...(f?.basics||[]),...(f?.derivation||[]),...(f?.example||[]),extra?.mechanism,extra?.implication,extra?.visual,window.EA_ZERO_TEACHING?.[t.id]?.question,window.EA_ZERO_TEACHING?.[t.id]?.meaning,...(window.EA_ZERO_TEACHING?.[t.id]?.diagram||[]).flat(),...(extra?.terms||[]).flatMap(d=>[d.term,d.definition])].join(" ")};
   articles.push(article);
   for(const entry of [...(g?.terms||[]),...(extra?.terms||[])])addTerm(entry.term,entry.definition,article.id);
   t.formula.split("; ").forEach((expression,i)=>addEquation(d?.names[i]||t.title,expression,d?.symbols||"",t.caution,article));
  }
  for(const d of window.EA_DEEP_DIVES){
-  const article={id:"deep:"+d.id,section:"Maths",topic:d.id==="partial-derivatives"?"Multivariable calculus":"Partial differential equations",title:d.title,description:d.description,aliases:[],url:"../engineering-academy/index.html#deep/"+d.id,related:[...d.related.map(x=>"eng:"+x),...d.next.map(x=>"deep:"+x)],prerequisites:d.prerequisites.map(x=>"eng:"+x),body:d.sections.map(s=>strip(s.body)).join(" ")};
+  const article={id:"deep:"+d.id,section:"Maths",topic:d.id==="partial-derivatives"?"Multivariable calculus":"Partial differential equations",title:d.title,description:d.description,aliases:[],url:"../maths/#deep/"+d.id,related:[...d.related.map(x=>"eng:"+x),...d.next.map(x=>"deep:"+x)],prerequisites:d.prerequisites.map(x=>"eng:"+x),body:d.sections.map(s=>strip(s.body)).join(" ")};
   articles.push(article);
   for(const s of d.sections){
    for(const block of s.body.matchAll(/<div class="deep-equation"><h4>(.*?)<\/h4>((?:<div class="deep-math">[\s\S]*?<\/div>)+)<\/div>/g)){
@@ -41,7 +41,7 @@
   }
  }
  for(const c of chapters){
-  const article={...c,url:"../"+c.section.toLowerCase()+"/#article/"+c.id.split(":")[1],body:c.sections.flatMap(([title,paras])=>[title,...paras]).concat(c.exercise,(c.exercises||[]).flat()).join(" ")};
+  const article={...c,url:"../"+c.section.toLowerCase()+"/#article/"+c.id.split(":")[1],body:c.sections.flatMap(([title,paras])=>[title,...paras]).concat(c.exercise,(c.exercises||[]).flat(),...(window.SFS_ZERO_LESSONS?.[c.id.split(":")[1]]?.sections||[]).flatMap(s=>[s.title,s.caption,...s.cells.flat()])).join(" ")};
   articles.push(article);
   for(const [name,def] of c.terms)addTerm(name,def,c.id);
   for(const [name,exp,notation,meaning] of c.equations)addEquation(name,exp,notation,meaning,article);

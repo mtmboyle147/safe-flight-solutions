@@ -12,7 +12,7 @@ vm.createContext(ctx);
 const load=name=>vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx,{filename:name});
 load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('foundations.js');load('grounding.js');load('interpretation.js');load('interpretation-visuals.js');load('examples.js');load('visuals.js');load('labs.js');load('deep-dive.js');load('deep-visuals.js');
 for(let i=1;i<=4;i++)load('../knowledge/equations/mathml-'+i+'.js');load('../knowledge/math-render.js');
-load('../knowledge/ownership.js');
+load('../knowledge/ownership.js');load('zero-engineering.js');
 const {EA_TOPICS:topics,EA_CATALOG:subjects,EA_LABS:labs}=ctx,ids=new Set(topics.map(t=>t.id)),subjectIds=new Set(subjects.map(s=>s.id));
 assert.equal(ids.size,topics.length);assert.equal(subjectIds.size,subjects.length);
 for(const s of subjects)assert.ok(topics.some(t=>t.subject===s.id),s.id);
@@ -119,7 +119,7 @@ const deepIds=new Set(ctx.EA_DEEP_DIVES.map(d=>d.id));
 function checkLinks(html){for(const [,id] of html.matchAll(/href="#topic\/([^"]+)"/g))assert.ok(ids.has(id),id);for(const [,id] of html.matchAll(/href="#deep\/([^"]+)"/g))assert.ok(deepIds.has(id),id)}
 assert.ok(open('#home').includes('Engineering Academy'));
 for(const s of subjects){let html=open('#subject/'+s.id);assert.ok(html.includes('Available lessons'));checkLinks(html)}
-for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));assert.ok(html.includes('Start from the fundamentals'));assert.ok(html.includes('Worked example — step by step'));assert.ok(html.includes('Check your understanding'));assert.ok(html.includes('Beyond the fundamentals'));assert.ok(html.includes('<details class="scaffold-details derivation-details" id="derivation">'));assert.ok(html.includes('<details class="scaffold-details foundation-details" open>'));assert.equal((html.match(/data-jump=/g)||[]).length,8);assert.ok(html.includes('Why do we need this?'));assert.ok(html.includes('Key terms & definitions'));assert.ok(html.includes('Result & engineering meaning'));assert.ok(html.includes('example-steps'));assert.ok(html.includes('advanced-bridge'));checkLinks(html)}
+for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));assert.ok(html.includes('Start from the fundamentals'));assert.ok(html.includes('Worked example — step by step'));assert.ok(html.includes('Check your understanding'));assert.ok(html.includes('Beyond the fundamentals'));assert.ok(html.includes('<details class="scaffold-details derivation-details" id="derivation">'));assert.ok(html.includes('<details class="scaffold-details foundation-details"'));assert.ok(html.includes('class="ea-zero-start"'));if(ctx.SFS_TOPIC_OWNERSHIP[t.id]?.primary.startsWith("math:")&&t.id!=="matrices")assert.ok(html.includes("Optional mathematical reminder"));else assert.ok(html.includes('<details class="scaffold-details foundation-details" open>'));assert.equal((html.match(/data-jump=/g)||[]).length,8);assert.ok(html.includes('Why do we need this?'));assert.ok(html.includes('Key terms & definitions'));assert.ok(html.includes('Result & engineering meaning'));assert.ok(html.includes('example-steps'));assert.ok(html.includes('advanced-bridge'));checkLinks(html)}
 assert.equal(Object.keys(ctx.EA_INTERPRETATION).length,106);
 for(const t of topics){const extra=ctx.EA_INTERPRETATION[t.id];assert.ok(extra.mechanism.length>140&&extra.implication.length>140&&extra.visual.length>30,t.id);assert.ok(extra.terms.length>=4&&extra.links.some(l=>l.startsWith('math:'))&&extra.links.some(l=>l.startsWith('phys:')),t.id);const html=open('#topic/'+t.id);assert.ok(html.includes('What it really means')&&html.includes('From theory to engineering application')&&html.includes('How to read the'),t.id);for(const term of extra.terms)assert.ok(term.term&&term.definition,t.id);}
 const coupled=ctx.EA_INTERPRETATION_VISUALS.coupled;
@@ -141,15 +141,15 @@ for(const html of [eigen,numerical]){const targets=[...html.matchAll(/aria-contr
 assert.equal(deepIds.size,2);
 assert.ok(open('#home').includes('href="#deep-dives"'));
 assert.ok(open('#deep-dives').includes('Partial differential equations'));
-assert.ok(open('#subject/mathematics').includes('href="#deep/partial-derivatives"'));
-assert.ok(open('#topic/gradients').includes('href="#deep/partial-derivatives"'));
-assert.ok(open('#topic/differential-equations').includes('href="#deep/partial-differential-equations"'));
+assert.ok(open('#subject/mathematics').includes('href="../maths/#deep/partial-derivatives"'));
+assert.ok(open('#topic/gradients').includes('href="../maths/#deep/partial-derivatives"'));
+assert.ok(open('#topic/differential-equations').includes('href="../maths/#deep/partial-differential-equations"'));
 for(const d of ctx.EA_DEEP_DIVES){
  assert.ok(d.related.every(id=>ids.has(id)),d.id);
  assert.ok(d.prerequisites.every(id=>ids.has(id)),d.id);
  assert.ok(d.next.every(id=>deepIds.has(id)),d.id);
  assert.ok(d.sections.length>=7&&new Set(d.sections.map(s=>s.id)).size===d.sections.length,d.id);
- const html=open('#deep/'+d.id);checkLinks(html);assert.ok(html.includes('Before you begin')&&html.includes('Chapter contents')&&html.includes('deep-derivation')&&html.includes('deep-check')&&html.includes('example-steps'),d.id);
+ const html=open('#deep/'+d.id);checkLinks(html);assert.ok(html.includes('Open the full Maths chapter')&&html.includes('../maths/#deep/'+d.id),d.id);
 }
 const dm=ctx.EA_DEEP_MATH;
 for(const kind of ['heat','wave'])for(let n=1;n<6;n++){near(dm.mode(kind,n,.2,0),0);near(dm.mode(kind,n,.2,1),0);near(dm.mode(kind,n,0,.33),Math.sin(n*Math.PI*.33))}

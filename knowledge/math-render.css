@@ -8,3 +8,5 @@
 .sfs-equation-math:has(math mtable){padding-top:10px;padding-bottom:10px}
 @media (max-width:390px){.sfs-equation-math{padding-left:0;padding-right:0}.sfs-equation-math math{margin-left:0;margin-right:0;font-size:1rem}}
 @media print{.sfs-equation-math{overflow:visible;color:#000!important}.sfs-equation-math math{font-size:12pt}.sfs-source{display:none}}
+
+.sfs-inline-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;font-weight:400}.sfs-inline-math math{font-size:1em}

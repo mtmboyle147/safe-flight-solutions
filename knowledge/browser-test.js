@@ -12,8 +12,11 @@ const expanded=data.window.SFS_CHAPTERS,expandedGroups=Object.entries(data.windo
 const engineeringData={window:{}};vm.createContext(engineeringData);
 for(const f of ['curriculum','expansion','interpretation'])vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,'../engineering-academy',f+'.js'),'utf8'),engineeringData);
 vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,'ownership.js'),'utf8'),engineeringData);
+vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,'../engineering-academy/zero-engineering.js'),'utf8'),engineeringData);
 const academyTopics=engineeringData.window.EA_TOPICS,interpretation=engineeringData.window.EA_INTERPRETATION,ownership=engineeringData.window.SFS_TOPIC_OWNERSHIP;
 const newById=new Map(expanded.map(a=>[a.id,a]));
+const allData={window:{SFS_CHAPTERS:[]}};vm.createContext(allData);
+for(const f of ['chapters','foundations-chapters','geometry-chapters','calculus-chapters','applications-chapters','expanded-maths','expanded-physics','ownership','zero-teaching'])vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,f+'.js'),'utf8'),allData);
 const root=path.resolve(__dirname,'..'),prefix='/safe-flight-solutions/';
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const server=http.createServer(async(req,res)=>{
@@ -302,17 +305,18 @@ const server=http.createServer(async(req,res)=>{
    await card.locator('summary').first().click();await card.getByRole('link',{name:/Energy eigenstates/}).click();await heading('Energy eigenstates and quantisation');
   });
   await check('legacy Academy progress persists across pages and reload',async()=>{
-   await visit('engineering-academy/index.html#topic/eigenvalues','Eigenvalues');
+   await visit('engineering-academy/index.html#topic/eigenvalues','Structural modes and critical values');
    const mark=page.locator('#mark');await mark.click();assert.match(await mark.textContent(),/Completed/);
    await page.reload();await mark.waitFor();assert.match(await mark.textContent(),/Completed/);
    await visit('engineering-academy/index.html#progress','My progress');assert.match(await page.locator('#view').textContent(),/1\/106/);
   });
   await check('Academy reciprocal links and original extended chapters',async()=>{
-   await visit('engineering-academy/index.html#topic/eigenvalues','Eigenvalues');
+   await visit('engineering-academy/index.html#topic/eigenvalues','Structural modes and critical values');
    await page.getByRole('heading',{name:'Explore the maths and physics behind this topic'}).waitFor();
    await link('Eigenvalues and eigenvectors').click();await heading('Eigenvalues and eigenvectors');
    await visit('engineering-academy/index.html#deep/partial-derivatives','Partial differentiation');
-   await visit('engineering-academy/index.html#deep/partial-differential-equations','Partial differential equations');
+   await link('Open the full Maths chapter →').click();await page.locator('.deep-section').first().waitFor();assert.ok(page.url().includes('/maths/#deep/partial-derivatives'));
+   await visit('engineering-academy/index.html#deep/partial-differential-equations','Partial differential equations');await link('Open the full Maths chapter →').click();await page.locator('#deep-mode-visual canvas').waitFor();assert.ok(page.url().includes('/maths/#deep/partial-differential-equations'));
    await visit('engineering-academy/index.html#labs','Interactive laboratories');
    assert.equal(await page.locator('#view .subject-card').count(),31);
   });
@@ -320,7 +324,7 @@ const server=http.createServer(async(req,res)=>{
    await check('Academy interpretation: '+subject,async()=>{
     for(const t of academyTopics.filter(t=>t.subject===subject)){
      await visit('engineering-academy/index.html#topic/'+t.id,t.title);
-     assert.ok(await page.locator('#interpretation').isVisible(),t.id);
+     assert.ok(await page.locator('#interpretation').isVisible(),t.id);assert.equal(await page.locator('.ea-zero-start').count(),1,t.id);assert.ok(await page.locator('.ea-zero-cell').count()>=3,t.id);
      assert.equal(await page.locator('.ea-learning-links a').count(),new Set([...(ownership[t.id]?.links||[]),...interpretation[t.id].links]).size,t.id);
      await page.locator('#key-terms summary').click();assert.ok(await page.locator('#key-terms dt').count()>=interpretation[t.id].terms.length,t.id);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),t.id+' overflow');
@@ -361,6 +365,15 @@ const server=http.createServer(async(req,res)=>{
     }
    });
   }
+  await check('Zero-to-Hero: every standalone Maths and Physics chapter has one visual per section',async()=>{
+   for(const a of allData.window.SFS_CHAPTERS){
+    await visit(a.section.toLowerCase()+'/#article/'+a.id.split(':')[1],a.title);
+    assert.equal(await page.locator('article[data-teaching="zero-to-hero"]').count(),1,a.id);
+    assert.equal(await page.locator('.kb-teach-figure figcaption').count(),a.sections.length,a.id);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),a.id+' overflow');
+    if(a.section==='Physics')assert.ok(await page.locator('.kb-zero-prereqs a[href*="/maths/"]').count(),a.id);
+   }
+  });
   await check('expanded glossary, equation index and cross-disciplinary links',async()=>{
    await visit('knowledge/#search/tensor','Search the knowledge base');assert.ok(await page.locator('#kb-results').getByRole('link',{name:/Tensor components/}).count());
    await visit('knowledge/#term/Metric%20tensor','Metric tensor');await page.getByRole('heading',{name:'Definitions in context'}).waitFor();
@@ -371,7 +384,7 @@ const server=http.createServer(async(req,res)=>{
   for(const width of [320,390,768,1280]){
    await check('responsive layout at '+width+'px',async()=>{
     await page.setViewportSize({width,height:844});
-    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],['engineering-academy/index.html#topic/matrices','Structural stiffness and coupled systems'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title]),...['math:tensor-transform','math:metric-curvature','math:fourier-series','phys:quantum-states','phys:relativistic-spacetime','phys:magnetism-induction'].map(id=>{const a=newById.get(id);return [a.section.toLowerCase()+'/#article/'+id.split(':')[1],a.title]})]){
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Structural modes and critical values'],['engineering-academy/index.html#topic/matrices','Structural stiffness and coupled systems'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title]),...['math:tensor-transform','math:metric-curvature','math:fourier-series','phys:quantum-states','phys:relativistic-spacetime','phys:magnetism-induction'].map(id=>{const a=newById.get(id);return [a.section.toLowerCase()+'/#article/'+id.split(':')[1],a.title]})]){
      await visit(route,h);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
     }
@@ -383,6 +396,10 @@ const server=http.createServer(async(req,res)=>{
     await visit('maths/#article/binomial',foundations[4][1]);await page.locator('.kb-teach-figure').first().scrollIntoViewIfNeeded();await snapshot('zero-sum-'+width);
     await page.locator('.kb-teach-figure').nth(3).scrollIntoViewIfNeeded();await snapshot('zero-binomial-plot-'+width);
 
+    await visit('maths/#article/tensor-components','Tensor components');await page.locator('.kb-zero-figure').first().scrollIntoViewIfNeeded();await snapshot('zero-tensor-'+width);
+    await visit('physics/#article/quantum-states','Quantum states');await page.locator('.kb-zero-figure').first().scrollIntoViewIfNeeded();await snapshot('zero-quantum-'+width);
+    await visit('engineering-academy/index.html#topic/eigenvalues','Structural modes and critical values');await page.locator('.ea-zero-start').scrollIntoViewIfNeeded();await snapshot('zero-engineering-'+width);
+    await visit('maths/#article/lines-2d',geometry[0][1]);await page.locator('.kb-zero-figure').first().scrollIntoViewIfNeeded();await snapshot('zero-geometry-'+width);
     await visit('maths/#article/planes-3d',geometry[7][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('geometry-plane-'+width);
     await visit('maths/#article/integration-substitution',calculus[6][1]);await page.locator('#demo').scrollIntoViewIfNeeded();if(width<=390)assert.equal(await page.locator('#model canvas').getAttribute('height'),'850');await snapshot('calculus-substitution-'+width);
     await visit('maths/#article/definite-integration',calculus[5][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('calculus-riemann-'+width);
