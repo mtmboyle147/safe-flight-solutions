@@ -1,7 +1,7 @@
 /* Dependency-free data and analytical model checks. Run node knowledge/test.js. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),c={};c.window=c;vm.createContext(c);
-for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/interpretation","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/applications-chapters","knowledge/expanded-maths","knowledge/expanded-physics","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos","knowledge/applications-demos","knowledge/expanded-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
+for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/interpretation","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/applications-chapters","knowledge/expanded-maths","knowledge/expanded-physics","knowledge/ownership","knowledge/foundation-figures","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos","knowledge/applications-demos","knowledge/expanded-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
 for(let i=1;i<=4;i++)vm.runInContext(fs.readFileSync(path.join(root,'knowledge/equations/mathml-'+i+'.js'),'utf8'),c);
 vm.runInContext(fs.readFileSync(path.join(root,'knowledge/math-render.js'),'utf8'),c);
 const K=c.SFS_KNOWLEDGE;
@@ -121,9 +121,22 @@ const rootPoints=E.roots.calculate({n:4,r:16,theta:0}).series[1].points;for(cons
 assert.match(E.orbit.calculate({e:0,theta:45}).text,/Radius = 1; speed = 1; specific energy = −0.5/);
 assert.match(E.quadrature.calculate({n:2}).text,/Simpson = 0.2083333; exact = 0.2/);
 assert.match(E.bayes.calculate({p:0}).text,/posterior given flag = 0%/);
+// Validate all beginner sections and explanatory diagrams, and the canonical ownership map.
+let figureCount=0;for(const id of foundation.lessons){const a=K.byId.get(id);assert.equal(a.learningApproach,'zero-to-hero');assert.equal(a.sections.length,5);
+ for(let i=0;i<a.sections.length;i++){const markup=c.SFS_TEACH_FIGURES.render(id,i);assert.ok(markup.includes('<figure')&&markup.includes('<figcaption>'),id+' section '+i);figureCount++;}
+}
+assert.equal(figureCount,40);
+assert.equal(Object.keys(c.SFS_TOPIC_OWNERSHIP).length,15);
+for(const [id,owner] of Object.entries(c.SFS_TOPIC_OWNERSHIP)){const a=K.byId.get('eng:'+id);assert.ok(a&&K.byId.has(owner.primary));for(const link of owner.links){assert.ok(K.byId.has(link));assert.ok(K.related(link).some(x=>x.id===a.id));}}
+assert.equal(K.byId.get('eng:matrices').title,'Structural stiffness and coupled systems');
+assert.ok(K.byId.get('math:matrix-operations').sections.some(([title])=>title==='Worked example — multiplying two matrices'));
+assert.ok(K.byId.get('math:sets-notation').body.includes('admissible values, meaning allowed values'));
+assert.ok(K.byId.get('math:binomial').body.includes('3+3+3+3=12'));
+for(const name of ['admissible value','ratio','index','factorial'])assert.ok(K.termById.has(encodeURIComponent(name)));
+console.log('PASS: 8 beginner lessons, 40 explanatory figures, 15 canonical ownership records and matrix application migration.');
 for(const [id,d] of Object.entries(c.EA_INTERPRETATION)){const a=K.byId.get('eng:'+id);assert.ok(a,id);for(const link of d.links){assert.ok(K.byId.has(link),id+' '+link);assert.ok(K.related(link).some(x=>x.id===a.id),link);}for(const t of d.terms){const term=K.library.find(x=>K.normal(x.name)===K.normal(t.term));assert.ok(term?.articles.has(a.id),t.term)}}
-const source=JSON.parse(fs.readFileSync(path.join(root,'knowledge/equations/equation-tex.json'),'utf8')),compiled=c.SFS_MATHML;assert.equal(Object.keys(source).length,838);assert.equal(Object.keys(compiled).length,832);
+const source=JSON.parse(fs.readFileSync(path.join(root,'knowledge/equations/equation-tex.json'),'utf8')),compiled=c.SFS_MATHML;assert.equal(Object.keys(source).length,839);assert.equal(Object.keys(compiled).length,833);
 for(const e of K.equations){assert.ok(Object.hasOwn(source,e.expression),e.expression);if(source[e.expression]!==null)assert.ok(compiled[e.expression]?.includes('<annotation encoding="application/x-tex">'),e.expression);}
 for(const raw of ['v = dx/dt','σ = F/A','Eₙ = n²π²ℏ²/(2mL²)'])assert.ok(compiled[raw]?.includes('<mfrac>'),raw);assert.ok(compiled['kₑ = k[[1,−1],[−1,1]]'].includes('<mtable'));assert.ok(compiled['f(z)=Σₙ₌₋∞∞ cₙ(z−a)ⁿ'].includes('<munderover>'));assert.ok(c.SFS_MATH.equation('<script>alert(1)</script>').includes('&lt;script&gt;'));
-console.log('PASS: 106 interpretation records, all reciprocal academic cross-links and glossary definitions; 832 MathML expressions, 6 qualitative relationships.');
+console.log('PASS: 106 interpretation records, all reciprocal academic cross-links and glossary definitions; 833 MathML expressions, 6 qualitative relationships.');
 console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations; 29 curriculum groups, 79 new lessons, reciprocal links, search, 101 models ("+cases+" expanded model endpoint cases) and numerical regression.");

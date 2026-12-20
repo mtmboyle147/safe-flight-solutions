@@ -12,6 +12,7 @@ vm.createContext(ctx);
 const load=name=>vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx,{filename:name});
 load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('foundations.js');load('grounding.js');load('interpretation.js');load('interpretation-visuals.js');load('examples.js');load('visuals.js');load('labs.js');load('deep-dive.js');load('deep-visuals.js');
 for(let i=1;i<=4;i++)load('../knowledge/equations/mathml-'+i+'.js');load('../knowledge/math-render.js');
+load('../knowledge/ownership.js');
 const {EA_TOPICS:topics,EA_CATALOG:subjects,EA_LABS:labs}=ctx,ids=new Set(topics.map(t=>t.id)),subjectIds=new Set(subjects.map(s=>s.id));
 assert.equal(ids.size,topics.length);assert.equal(subjectIds.size,subjects.length);
 for(const s of subjects)assert.ok(topics.some(t=>t.subject===s.id),s.id);

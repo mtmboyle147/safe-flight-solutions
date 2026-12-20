@@ -11,7 +11,8 @@ for(const f of ['curriculum','expanded-maths','expanded-physics'])vm.runInContex
 const expanded=data.window.SFS_CHAPTERS,expandedGroups=Object.entries(data.window.SFS_CURRICULUM).flatMap(([section,groups])=>groups.filter(g=>g.coverage).map(g=>({...g,section})));
 const engineeringData={window:{}};vm.createContext(engineeringData);
 for(const f of ['curriculum','expansion','interpretation'])vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,'../engineering-academy',f+'.js'),'utf8'),engineeringData);
-const academyTopics=engineeringData.window.EA_TOPICS,interpretation=engineeringData.window.EA_INTERPRETATION;
+vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,'ownership.js'),'utf8'),engineeringData);
+const academyTopics=engineeringData.window.EA_TOPICS,interpretation=engineeringData.window.EA_INTERPRETATION,ownership=engineeringData.window.SFS_TOPIC_OWNERSHIP;
 const newById=new Map(expanded.map(a=>[a.id,a]));
 const root=path.resolve(__dirname,'..'),prefix='/safe-flight-solutions/';
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
@@ -103,6 +104,17 @@ const server=http.createServer(async(req,res)=>{
     await practice.locator('summary').first().click();assert.ok(await practice.locator('details').first().getAttribute('open')!==null);
     if(i+1<foundations.length)await page.locator('.kb-module-nav').first().getByRole('link',{name:foundations[i+1][1]+' →',exact:true}).click();
    }
+  });
+  await check('Zero-to-Hero Foundations: plain-language sections and 40 static diagrams',async()=>{
+   for(const [slug,title] of foundations){
+    await visit('maths/#article/'+slug,title);
+    assert.equal(await page.locator('.kb-teach-figure').count(),5,slug);
+    assert.equal(await page.locator('.kb-teach-figure figcaption').count(),5,slug);
+    assert.equal(await page.locator('article[data-teaching="zero-to-hero"]').count(),1);
+   }
+   await visit('maths/#article/sets-notation',foundations[0][1]);assert.match(await page.locator('article').innerText(),/admissible values, meaning allowed values/);
+   await visit('maths/#article/binomial',foundations[4][1]);assert.match(await page.locator('article').innerText(),/temporary counter/);
+   assert.ok(await page.locator('.kb-teach-sum').isVisible());
   });
   for(const [slug,title,field,key,changed,reset] of foundations){
    await check('Foundations model: '+slug,async()=>{
@@ -309,14 +321,16 @@ const server=http.createServer(async(req,res)=>{
     for(const t of academyTopics.filter(t=>t.subject===subject)){
      await visit('engineering-academy/index.html#topic/'+t.id,t.title);
      assert.ok(await page.locator('#interpretation').isVisible(),t.id);
-     assert.equal(await page.locator('.ea-learning-links a').count(),interpretation[t.id].links.length,t.id);
+     assert.equal(await page.locator('.ea-learning-links a').count(),new Set([...(ownership[t.id]?.links||[]),...interpretation[t.id].links]).size,t.id);
      await page.locator('#key-terms summary').click();assert.ok(await page.locator('#key-terms dt').count()>=interpretation[t.id].terms.length,t.id);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),t.id+' overflow');
     }
    });
   }
   await check('Academy coupled spring model and native matrix layout',async()=>{
-   await visit('engineering-academy/index.html#topic/matrices','Matrices');
+   await visit('engineering-academy/index.html#topic/matrices','Structural stiffness and coupled systems');
+   assert.ok(await page.locator('.ea-owner-summary').isVisible());
+   assert.ok(await page.getByRole('link',{name:'Matrices as linear maps and compositions',exact:true}).count());
    assert.match(await page.locator('#coupling-result').textContent(),/u₁ = 2 mm; u₂ = 1 mm/);
    await page.locator('#coupling-k').press('Home');assert.match(await page.locator('#coupling-result').textContent(),/u₁ = 3 mm; u₂ = 0 mm/);
    await page.locator('#coupling-reset').click();assert.match(await page.locator('#coupling-result').textContent(),/u₁ = 2 mm; u₂ = 1 mm/);
@@ -357,14 +371,18 @@ const server=http.createServer(async(req,res)=>{
   for(const width of [320,390,768,1280]){
    await check('responsive layout at '+width+'px',async()=>{
     await page.setViewportSize({width,height:844});
-    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],['engineering-academy/index.html#topic/matrices','Matrices'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title]),...['math:tensor-transform','math:metric-curvature','math:fourier-series','phys:quantum-states','phys:relativistic-spacetime','phys:magnetism-induction'].map(id=>{const a=newById.get(id);return [a.section.toLowerCase()+'/#article/'+id.split(':')[1],a.title]})]){
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],['engineering-academy/index.html#topic/matrices','Structural stiffness and coupled systems'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title]),...['math:tensor-transform','math:metric-curvature','math:fourier-series','phys:quantum-states','phys:relativistic-spacetime','phys:magnetism-induction'].map(id=>{const a=newById.get(id);return [a.section.toLowerCase()+'/#article/'+id.split(':')[1],a.title]})]){
      await visit(route,h);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
     }
-    await visit('engineering-academy/index.html#topic/matrices','Matrices');await page.locator('#coupling-model canvas').scrollIntoViewIfNeeded();await snapshot('academy-coupling-'+width);
+    await visit('engineering-academy/index.html#topic/matrices','Structural stiffness and coupled systems');await page.locator('#coupling-model canvas').scrollIntoViewIfNeeded();await snapshot('academy-coupling-'+width);
     await page.locator('.sfs-equation-math math').first().scrollIntoViewIfNeeded();await snapshot('academy-latex-'+width);
     await visit('physics/#article/energy-eigenstates','Energy eigenstates');await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('quantum-'+width);
     await visit('maths/#article/functions',foundations[2][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('foundations-functions-'+width);
+    await visit('maths/#article/sets-notation',foundations[0][1]);await page.locator('.kb-teach-figure').first().scrollIntoViewIfNeeded();await snapshot('zero-sets-'+width);
+    await visit('maths/#article/binomial',foundations[4][1]);await page.locator('.kb-teach-figure').first().scrollIntoViewIfNeeded();await snapshot('zero-sum-'+width);
+    await page.locator('.kb-teach-figure').nth(3).scrollIntoViewIfNeeded();await snapshot('zero-binomial-plot-'+width);
+
     await visit('maths/#article/planes-3d',geometry[7][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('geometry-plane-'+width);
     await visit('maths/#article/integration-substitution',calculus[6][1]);await page.locator('#demo').scrollIntoViewIfNeeded();if(width<=390)assert.equal(await page.locator('#model canvas').getAttribute('height'),'850');await snapshot('calculus-substitution-'+width);
     await visit('maths/#article/definite-integration',calculus[5][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('calculus-riemann-'+width);
