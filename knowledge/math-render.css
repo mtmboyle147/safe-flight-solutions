@@ -1,0 +1,10 @@
+/* Native math layout; no external fonts, scripts or services necessary. */
+.sfs-equation-math,.sfs-equation-text{box-sizing:border-box;max-width:100%;min-width:0;margin:3px 0;padding:7px 4px;line-height:1.55}
+.sfs-equation-math{overflow-x:auto;overflow-y:hidden;scrollbar-color:#567797 transparent;overscroll-behavior-x:contain;color:inherit}
+.sfs-equation-math math{display:block;width:max-content;max-width:none;min-width:0;margin:0 auto;font-size:clamp(1rem,3.8vw,1.34rem);color:inherit;white-space:nowrap;direction:ltr;letter-spacing:normal;text-align:center}
+.sfs-equation-text{font:inherit;white-space:normal;overflow-wrap:anywhere}
+.sfs-equation-math[tabindex]:focus-visible{outline:2px solid #79b9ff;outline-offset:1px;border-radius:4px}
+.sfs-source{font-family:system-ui,sans-serif;font-size:.85rem;margin:.5rem 0;color:var(--muted,#aec4d9)}.sfs-source summary{cursor:pointer}.sfs-source p{overflow-wrap:anywhere}.sfs-source code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;color:inherit}
+.sfs-equation-math:has(math mtable){padding-top:10px;padding-bottom:10px}
+@media (max-width:390px){.sfs-equation-math{padding-left:0;padding-right:0}.sfs-equation-math math{margin-left:0;margin-right:0;font-size:1rem}}
+@media print{.sfs-equation-math{overflow:visible;color:#000!important}.sfs-equation-math math{font-size:12pt}.sfs-source{display:none}}
