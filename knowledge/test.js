@@ -1,7 +1,7 @@
 /* Dependency-free data and analytical model checks. Run node knowledge/test.js. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),c={};c.window=c;vm.createContext(c);
-for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/model","knowledge/demos","knowledge/geometry-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
+for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
 const K=c.SFS_KNOWLEDGE;
 assert.equal(K.articles.length,c.EA_TOPICS.length+c.EA_DEEP_DIVES.length+c.SFS_CHAPTERS.length);
 assert.equal(K.byId.size,K.articles.length);
@@ -10,7 +10,7 @@ assert.equal(new Set(K.equations.map(e=>e.id)).size,K.equations.length);
 for(const a of K.articles){
  assert.ok(a.title&&a.body&&a.url);
  for(const id of [...a.prerequisites,...a.related]){assert.ok(K.byId.has(id),a.id+" missing "+id);assert.ok(K.related(id).some(x=>x.id===a.id),a.id+" non-reciprocal "+id);}
- if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave",...c.SFS_DEMOS.geometry.types].includes(a.demo));}
+ if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave",...c.SFS_DEMOS.geometry.types,...c.SFS_DEMOS.calculus.types].includes(a.demo));}
  const route=a.url.split("#")[0].replace(/^\.\.\//,"");assert.ok(fs.existsSync(path.join(root,route.endsWith("/")?route+"index.html":route)),a.url);
 }
 for(const g of K.catalogue)for(const id of g.links)assert.ok(K.byId.has(id),g.title+": "+id);
@@ -62,4 +62,26 @@ sp=G.spatial([1,0,0],[1,1,1],[0,2,2],[1,0,0]);assert.equal(sp.kind,"intersecting
 sp=G.spatial([0,0,0],[1,0,0],[0,1,2],[2,0,0]);assert.equal(sp.kind,"parallel");near(sp.distance,Math.sqrt(5));assert.equal(G.spatial([0,0,0],[1,0,0],[4,0,0],[-1,0,0]).kind,"coincident");
 let pl=G.plane([1,0,1],[1,1,0],[1,2,1],6);assert.equal(pl.kind,"intersecting");vectorNear(pl.point,[7/3,4/3,1]);near(G.dot(pl.point,[1,2,1]),6);
 assert.equal(G.plane([1,2,3],[1,0,0],[0,0,1],3).kind,"contained");pl=G.plane([1,2,3],[1,0,0],[0,0,1],4);assert.equal(pl.kind,"parallel");near(pl.distance,1);
-console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search and nineteen analytical models and sixteen complete Maths lessons.");
+const C=F.calculus,calc=K.catalogue.find(g=>g.title==="Single-variable calculus");
+assert.equal(calc.lessons.length,10);assert.ok(calc.complete);assert.equal(C.types.length,10);
+for(const id of calc.lessons){
+ const a=K.byId.get(id);assert.ok(a&&a.sections.length>=5&&a.exercises.length>=2,id);
+ assert.ok(calc.links.includes(id));assert.ok(K.search(a.title).articles.some(x=>x.id===id),id);
+ assert.ok(K.equations.some(e=>e.entries.some(x=>x.article===id)),id);
+}
+for(const [h,j,v,kind] of [[.5,0,1,"removable"],[.1,0,2,"continuous"],[1,1,2,"jump"]]){
+ const r=C.limit(h,j,v);assert.equal(r.kind,kind);near(r.left,2-h);near(r.right,2+h+j);near(r.rightLimit,2+j);
+}
+for(const x of [-2,0,1,2])for(const h of [.1,.5,1.5]){
+ const r=C.secant(x,h);near(r.derivative,2*x);near(r.error,h);near((r.b-r.a)/h,r.slope);
+}
+for(const h of [.1,.5,1]){const r=C.product(h);near(r.change,(2+h)*(2+h/2)-4);near(r.change,r.right+r.top+r.corner);near(r.quotient,r.change/h);near(r.rate,3);}
+for(const k of [-1.5,0,1.5])for(const x of [-1,0,1]){const r=C.exponential(k,x);near(r.rate,k*r.y);near(r.rate/r.y,k);}
+for(const c of [-3,0,3]){const r=C.anti(c,2);near(r.y-r.reference,c);near(r.rate,4);}
+for(const b of [1,2,3,4])for(const n of [2,4,40]){const r=C.riemann(b,n);near(r.exact,b**3/6-2*b);near(r.error,b**3/(24*n*n));assert.ok(r.distance>=Math.abs(r.exact)-1e-8);}
+near(C.riemann(4,4).sum,2.5);near(C.riemann(4,4).distance,8);
+for(const b of [.5,1,2,3]){const r=C.substitution(b);near(r.original,r.transformed);near(r.upper,1+b*b);}
+for(const b of [.5,1,2]){const r=C.parts(b);near(r.boundary-r.remainder,r.integral);assert.ok(r.integral>=0);}
+for(const b of [2,3,5])for(const x of [0,1,4]){const r=C.partial(b,x);near(r.positive+r.negative,r.original);near(r.sum,r.original);}
+for(const b of [2,10,40]){near(C.improper(1,b).partial,Math.log(b));assert.equal(C.improper(1,b).converges,false);assert.equal(C.improper(.5,b).converges,false);near(C.improper(2,b).partial,1-1/b);near(C.improper(2,b).tail,1/b);near(C.improper(2,b).limit,1);}
+console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search, 29 analytical models and 26 complete Maths lessons.");
