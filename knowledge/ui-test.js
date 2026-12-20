@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/model','knowledge/demos','knowledge/ui'];
+const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/geometry-chapters','knowledge/model','knowledge/demos','knowledge/geometry-demos','knowledge/ui'];
 const script=f=>fs.readFileSync(path.join(root,f+'.js'),'utf8');
 const ctx={window:null};ctx.window=ctx;vm.createContext(ctx);
 for(const f of files.slice(0,-1))vm.runInContext(script(f),ctx,{filename:f});
@@ -73,6 +73,33 @@ check('eight Foundations routes, lesson order, exercises and all model controls'
   assert.ok(p.view.innerHTML.includes('Check your understanding'));
   assert.ok(p.view.innerHTML.includes('Related concepts and applications'));
   const r=p.get('model-result');assert.ok(r,slug);p.event('model-'+field,v);assert.match(r.textContent,expected);
+  p.get('model-reset').fire('click');assert.match(r.textContent,reset);
+  assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'));
+ }
+});
+check('eight Geometry and Vectors routes, lesson order, model controls and edge cases',()=>{
+ const samples=[
+  ['lines-2d','n','1',/Coincident/,/Intersection/],
+  ['circles-polar','h','3',/Tangent/,/Two intersections/],
+  ['conics','e','1',/parabola/i,/ellipse/i],
+  ['vector-algebra','theta','90',/components = \(3, -3\)/,/components = \(3, 3\)/],
+  ['dot-product','theta','90',/Orthogonal directions/,/Positive alignment/],
+  ['cross-product','theta','-90',/Normal in −z direction/,/Normal in \+z direction/],
+  ['lines-3d','z','0',/Intersection at/,/Skew: no intersection/],
+  ['planes-3d','k','.5',/Parallel: no intersection/,/Unique intersection/]
+ ];
+ for(const [i,[slug,field,v,expected,reset]] of samples.entries()){
+  const p=mount('maths','#article/'+slug);
+  assert.match(p.view.innerHTML,new RegExp('Lesson '+(i+1)+' of 8'));
+  assert.ok(p.view.innerHTML.includes('Check your understanding'));
+  assert.ok(p.view.innerHTML.includes('Related concepts and applications'));
+  const r=p.get('model-result');assert.match(r.textContent,reset);p.event('model-'+field,v);assert.match(r.textContent,expected);
+  if(slug==='lines-2d'){p.event('model-c','2');assert.match(r.textContent,/Parallel: no intersection/);}
+  if(slug==='circles-polar'){p.event('model-h','5');assert.match(r.textContent,/No real intersections/);}
+  if(slug==='conics'){p.event('model-e','1.8');assert.match(r.textContent,/hyperbola/i);}
+  if(slug==='lines-3d'){p.event('model-theta','0');assert.match(r.textContent,/Parallel/);p.event('model-y','0');assert.match(r.textContent,/Coincident/);}
+  if(slug==='planes-3d'){p.event('model-z','0');assert.match(r.textContent,/Contained/);}
+  if(['cross-product','lines-3d','planes-3d'].includes(slug)){const before=r.textContent;p.event('model-yaw','135');p.event('model-pitch','75');assert.equal(r.textContent,before);}
   p.get('model-reset').fire('click');assert.match(r.textContent,reset);
   assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'));
  }

@@ -1,7 +1,7 @@
 /* Dependency-free data and analytical model checks. Run node knowledge/test.js. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),c={};c.window=c;vm.createContext(c);
-for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/model","knowledge/demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
+for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/model","knowledge/demos","knowledge/geometry-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
 const K=c.SFS_KNOWLEDGE;
 assert.equal(K.articles.length,c.EA_TOPICS.length+c.EA_DEEP_DIVES.length+c.SFS_CHAPTERS.length);
 assert.equal(K.byId.size,K.articles.length);
@@ -10,7 +10,7 @@ assert.equal(new Set(K.equations.map(e=>e.id)).size,K.equations.length);
 for(const a of K.articles){
  assert.ok(a.title&&a.body&&a.url);
  for(const id of [...a.prerequisites,...a.related]){assert.ok(K.byId.has(id),a.id+" missing "+id);assert.ok(K.related(id).some(x=>x.id===a.id),a.id+" non-reciprocal "+id);}
- if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave"].includes(a.demo));}
+ if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave",...c.SFS_DEMOS.geometry.types].includes(a.demo));}
  const route=a.url.split("#")[0].replace(/^\.\.\//,"");assert.ok(fs.existsSync(path.join(root,route.endsWith("/")?route+"index.html":route)),a.url);
 }
 for(const g of K.catalogue)for(const id of g.links)assert.ok(K.byId.has(id),g.title+": "+id);
@@ -43,4 +43,23 @@ near(F.binomial(2,.3).exact,F.binomial(2,.3).second);near(F.binomial(3,.2).exact
 for(const [a,b,c,n] of [[1,-2,-3,2],[1,2,1,1],[1,0,1,0],[2,-5,-3,2]]){const r=F.quadratic(a,b,c);assert.equal(r.roots.length,n);for(const root of r.roots)near(a*root*root+b*root+c,0);}
 near(F.circle(180).x,-1);near(F.circle(-90).y,-1);assert.equal(F.circle(90).tan,null);near(F.circle(45).tan,1);
 near(F.wave(2,1,90,0).y,2);near(F.wave(1,2,0,.125).y,1);near(F.wave(1,2,90,0).shift,-.125);near(F.wave(1,2,0,0).period,.5);
-console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search and eleven analytical models and eight complete Foundations lessons.");
+const G=F.geometry,geometry=K.catalogue.find(g=>g.title==="Geometry and vectors");
+assert.equal(geometry.lessons.length,8);assert.ok(geometry.complete);
+for(const id of geometry.lessons){
+ const a=K.byId.get(id);assert.ok(a&&a.sections.length>=5&&a.exercises.length>=2,id);
+ assert.ok(geometry.links.includes(id));assert.ok(K.search(a.title).articles.some(x=>x.id===id),id);
+ assert.ok(K.equations.some(e=>e.entries.some(x=>x.article===id)),id);
+}
+const vectorNear=(a,b)=>{assert.equal(a.length,b.length);a.forEach((v,i)=>near(v,b[i]));};
+vectorNear(G.lines(1,1,-1,1).point,[0,1]);assert.equal(G.lines(1,1,1,2).kind,"parallel");assert.equal(G.lines(1,1,1,1).kind,"coincident");
+let po=G.polar(3,90,3);vectorNear(po.p,[0,3]);assert.equal(po.kind,"tangent");assert.equal(G.polar(3,0,4).kind,"disjoint");assert.equal(G.polar(3,0,2).points.length,2);
+for(const [e,kind] of [[.6,"ellipse"],[1,"parabola"],[1.4,"hyperbola"]]){const r=G.conic(e,3);assert.equal(r.kind,kind);near(r.y2(r.vertex),0);if(r.other!==null)near(r.y2(r.other),0);}
+vectorNear(G.passive([1,0],90),[0,-1]);near(G.norm(G.passive([3,4],35)),5);
+let pr=G.project([3,4],[1,1]);vectorNear(pr.projection,[3.5,3.5]);near(G.dot(pr.residual,[1,1]),0);assert.equal(G.project([1,1],[0,0]),null);
+vectorNear(G.cross([2,0,0],[0,3,0]),[0,0,6]);vectorNear(G.cross([0,3,0],[2,0,0]),[0,0,-6]);near(G.dot(G.cross([1,2,3],[2,-1,6]),[1,2,3]),0);
+let sp=G.spatial([0,0,0],[1,0,0],[0,2,1],[0,1,0]);assert.equal(sp.kind,"skew");near(sp.distance,1);vectorNear(sp.a,[0,0,0]);vectorNear(sp.b,[0,0,1]);
+sp=G.spatial([1,0,0],[1,1,1],[0,2,2],[1,0,0]);assert.equal(sp.kind,"intersecting");vectorNear(sp.a,[3,2,2]);vectorNear(sp.b,[3,2,2]);
+sp=G.spatial([0,0,0],[1,0,0],[0,1,2],[2,0,0]);assert.equal(sp.kind,"parallel");near(sp.distance,Math.sqrt(5));assert.equal(G.spatial([0,0,0],[1,0,0],[4,0,0],[-1,0,0]).kind,"coincident");
+let pl=G.plane([1,0,1],[1,1,0],[1,2,1],6);assert.equal(pl.kind,"intersecting");vectorNear(pl.point,[7/3,4/3,1]);near(G.dot(pl.point,[1,2,1]),6);
+assert.equal(G.plane([1,2,3],[1,0,0],[0,0,1],3).kind,"contained");pl=G.plane([1,2,3],[1,0,0],[0,0,1],4);assert.equal(pl.kind,"parallel");near(pl.distance,1);
+console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search and nineteen analytical models and sixteen complete Maths lessons.");
