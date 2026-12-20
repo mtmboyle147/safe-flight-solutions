@@ -1,7 +1,7 @@
 /* Dependency-free data and analytical model checks. Run node knowledge/test.js. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),c={};c.window=c;vm.createContext(c);
-for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/interpretation","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/applications-chapters","knowledge/expanded-maths","knowledge/expanded-physics","knowledge/ownership","knowledge/foundation-figures","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos","knowledge/applications-demos","knowledge/expanded-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
+for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/interpretation","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/applications-chapters","knowledge/expanded-maths","knowledge/expanded-physics","knowledge/ownership","knowledge/zero-teaching","engineering-academy/zero-engineering","knowledge/foundation-figures","knowledge/zero-figures","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos","knowledge/applications-demos","knowledge/expanded-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
 for(let i=1;i<=4;i++)vm.runInContext(fs.readFileSync(path.join(root,'knowledge/equations/mathml-'+i+'.js'),'utf8'),c);
 vm.runInContext(fs.readFileSync(path.join(root,'knowledge/math-render.js'),'utf8'),c);
 const K=c.SFS_KNOWLEDGE;
@@ -126,6 +126,17 @@ let figureCount=0;for(const id of foundation.lessons){const a=K.byId.get(id);ass
  for(let i=0;i<a.sections.length;i++){const markup=c.SFS_TEACH_FIGURES.render(id,i);assert.ok(markup.includes('<figure')&&markup.includes('<figcaption>'),id+' section '+i);figureCount++;}
 }
 assert.equal(figureCount,40);
+let extraFigures=0;for(const a of c.SFS_CHAPTERS.filter(a=>!foundation.lessons.includes(a.id))){
+ const records=c.SFS_ZERO_LESSONS[a.id.split(':')[1]];
+ assert.ok(records,a.id);assert.equal(a.learningApproach,'zero-to-hero');assert.equal(records.sections.length,a.sections.length,a.id);
+ for(let i=0;i<a.sections.length;i++){const record=records.sections[i];assert.ok(record.intro.length>90&&record.cells.length>=2&&record.caption.length>10,a.id+' '+i);assert.ok(a.sections[i][1][0]===record.intro&&a.sections[i][1].length>1,a.id);assert.ok(c.SFS_TEACH_FIGURES.render(a.id,i).includes('<figcaption>'),a.id);extraFigures++}
+ if(a.section==='Physics')assert.ok(a.prerequisites.some(id=>id.startsWith('math:')),a.id);
+}
+assert.equal(Object.keys(c.SFS_ZERO_LESSONS).length,110);assert.equal(extraFigures,470);
+assert.equal(Object.keys(c.EA_ZERO_TEACHING).length,106);for(const t of c.EA_TOPICS){assert.ok(c.EA_ZERO_TEACHING[t.id]?.meaning.length>80,t.id);assert.ok(c.EA_ZERO_TEACHING[t.id].diagram.length>=3,t.id);}
+assert.ok(K.byId.get('deep:partial-derivatives').url.startsWith('../maths/'));assert.ok(K.byId.get('deep:partial-differential-equations').url.startsWith('../maths/'));
+console.log('PASS: 110 further beginner lessons, 470 section visuals, 106 Engineering introduction scenarios and 2 canonical extended Maths routes.');
+
 assert.equal(Object.keys(c.SFS_TOPIC_OWNERSHIP).length,15);
 for(const [id,owner] of Object.entries(c.SFS_TOPIC_OWNERSHIP)){const a=K.byId.get('eng:'+id);assert.ok(a&&K.byId.has(owner.primary));for(const link of owner.links){assert.ok(K.byId.has(link));assert.ok(K.related(link).some(x=>x.id===a.id));}}
 assert.equal(K.byId.get('eng:matrices').title,'Structural stiffness and coupled systems');

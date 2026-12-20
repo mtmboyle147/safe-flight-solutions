@@ -11,5 +11,9 @@
  function equation(raw){return String(raw??'').split('\n').map(markup).join('')}
  function original(raw){const m=window.SFS_MATHML?.[raw];return m?'<details class="sfs-source"><summary>Original notation / LaTeX</summary><p>'+esc(raw)+'</p><code>'+(m.match(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/)?.[1]||'')+'</code></details>':''}
  function deep(body){return String(body).replace(/<div class="deep-math">([\s\S]*?)<\/div>/g,(_,s)=>'<div class="deep-math">'+equation(deepNotation(s))+'</div>')}
- window.SFS_MATH={equation,original,deep,deepNotation};
+ function inline(raw){
+  const m=window.SFS_MATHML?.[raw];
+  return m?'<span class="sfs-inline-math" title="'+esc(raw)+'">'+m.replace('display="block"','display="inline"')+'</span>':esc(raw);
+ }
+ window.SFS_MATH={equation,original,deep,deepNotation,inline};
 })();

@@ -116,9 +116,9 @@
   fig('Harmonics build a more complex repeated form','The curve combines a fundamental sine wave with a third harmonic at one-third of its amplitude; it is not a perfect square wave.',plots({xmin:0,xmax:4,ymin:-1.5,ymax:1.5,xlabel:'Time (s)',ylabel:'Signal value',xticks:[0,1,2,3,4],yticks:[-1,0,1],curves:[{name:'Fundamental',fn:x=>sin(pi*x)},{name:'Third harmonic / 3',fn:x=>sin(3*pi*x)/3},{name:'Sum',fn:x=>sin(pi*x)+sin(3*pi*x)/3}]}))
  ]
  };
- function render(id,index){const f=diagram[id.split(':')[1]]?.[index];if(!f)return '';return '<figure class="kb-teach-figure" aria-label="'+esc(f.title)+'"><h3>'+esc(f.title)+'</h3><div class="kb-teach-illustration">'+f.draw()+'</div><figcaption>'+esc(f.caption)+'</figcaption></figure>'}
+ function render(id,index){const f=diagram[id.split(':')[1]]?.[index];if(!f)return window.SFS_ZERO_FIGURES?.render(id,index)||'';return '<figure class="kb-teach-figure" aria-label="'+esc(f.title)+'"><h3>'+esc(f.title)+'</h3><div class="kb-teach-illustration">'+f.draw()+'</div><figcaption>'+esc(f.caption)+'</figcaption></figure>'}
  // Place the visual immediately after the paragraph introducing its concept.
  const placement={'sets-notation':[4,4,1,2,1],algebra:[3,1,1,0,0],functions:[0,2,0,0,1],exponentials:[1,0,1,0,1],binomial:[2,0,0,2,1],'equation-solving':[2,3,2,2,0],trigonometry:[1,1,0,0,1],waves:[2,1,2,1,0]};
- const after=(id,index,count)=>Math.min(count-1,placement[id.split(':')[1]]?.[index]??count-1);
- window.SFS_TEACH_FIGURES={render,diagram,after};
+ const after=(id,index,count)=>window.SFS_ZERO_LESSONS?.[id.split(':')[1]]?0:Math.min(count-1,placement[id.split(':')[1]]?.[index]??count-1);
+ window.SFS_TEACH_FIGURES={render,diagram,after,helpers:{C,colours,esc,t,line,rect,dot,svg,flow,table,plot,circle}};
 })();
