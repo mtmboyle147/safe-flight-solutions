@@ -41,7 +41,7 @@
   }
  }
  for(const c of chapters){
-  const article={...c,url:"../"+c.section.toLowerCase()+"/#article/"+c.id.split(":")[1],body:c.sections.flatMap(([title,paras])=>[title,...paras]).concat(c.exercise).join(" ")};
+  const article={...c,url:"../"+c.section.toLowerCase()+"/#article/"+c.id.split(":")[1],body:c.sections.flatMap(([title,paras])=>[title,...paras]).concat(c.exercise,(c.exercises||[]).flat()).join(" ")};
   articles.push(article);
   for(const [name,def] of c.terms)addTerm(name,def,c.id);
   for(const [name,exp,notation,meaning] of c.equations)addEquation(name,exp,notation,meaning,article);

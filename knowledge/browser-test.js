@@ -74,6 +74,46 @@ const server=http.createServer(async(req,res)=>{
    await page.locator('#model-c').press('Home');assert.match(await result(),/ω₁ = 3.000 rad\/s; ω₂ = 3.000/);
    await page.locator('#model-reset').click();assert.match(await result(),/ω₂ = 4.000/);
   });
+  const foundations=[
+   ['sets-notation','Number systems, sets and mathematical notation','a','End',/intersection = ∅/,/intersection = \[3, 5\]/],
+   ['algebra','Algebra, powers, fractions and rearranging formulae','a','ArrowRight',/11\/12/,/7\/12/],
+   ['functions','Functions, domains, composition and inverses','a','End',/f\(g\(x\)\) = 9/,/f\(g\(x\)\) = 4/],
+   ['exponentials','Exponentials and logarithms','t','Home',/Remaining = 100.00%/,/Remaining = 36.79%/],
+   ['binomial','Summations, factorials and the binomial theorem','x','Home',/Exact: 0.064/,/Exact: 1.728/],
+   ['equation-solving','Solving linear, polynomial and simultaneous equations','c','End',/no real roots/,/two real roots: -1, 3/],
+   ['trigonometry','Trigonometry, radians and identities','theta','End',/tan θ = 0/,/sin θ = 0.707/],
+   ['waves','Sinusoidal functions, phase and wave superposition','phase','End',/time shift = -0.5 s/,/time shift = -0.125 s/]
+  ];
+  await check('Foundations ordered learning sequence and worked exercises',async()=>{
+   await visit('maths/','Maths');
+   await page.locator('.kb-lesson-list').getByRole('link',{name:/Number systems, sets and mathematical notation/}).click();
+   await heading(foundations[0][1]);
+   for(const [i,[slug,title]] of foundations.entries()){
+    await heading(title);assert.match(await page.locator('.kb-module-nav').first().textContent(),new RegExp('Lesson '+(i+1)+' of 8'));
+    const practice=page.locator('section').filter({has:page.getByRole('heading',{name:'Check your understanding',exact:true})});
+    assert.equal(await practice.locator('details').count(),3);
+    await practice.locator('summary').first().click();assert.ok(await practice.locator('details').first().getAttribute('open')!==null);
+    if(i+1<foundations.length)await page.locator('.kb-module-nav').first().getByRole('link',{name:foundations[i+1][1]+' →',exact:true}).click();
+   }
+  });
+  for(const [slug,title,field,key,changed,reset] of foundations){
+   await check('Foundations model: '+slug,async()=>{
+    await visit('maths/#article/'+slug,title);assert.match(await result(),reset);
+    await page.locator('#model-'+field).press(key);assert.match(await result(),changed);
+    await page.locator('#model-reset').click();assert.match(await result(),reset);
+    assert.ok(await page.locator('#model canvas').getAttribute('aria-label'));
+    if(['functions','binomial','trigonometry','waves'].includes(slug)){await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('foundations-'+slug);}
+   });
+  }
+  await check('Foundations search, equation index, glossary and engineering back-links',async()=>{
+   await visit('knowledge/#search','Search the knowledge base');await page.locator('#kb-query').fill('binomial theorem');
+   await page.locator('#kb-results').getByRole('link',{name:/Summations, factorials and the binomial theorem/}).first().click();await heading(foundations[4][1]);
+   await visit('knowledge/#equations','Equation library');await page.locator('#kb-filter').fill('Quadratic discriminant');
+   const card=page.locator('.kb-equation').filter({hasText:'Quadratic discriminant'}).first();await card.locator('summary').first().click();await card.getByRole('link',{name:foundations[5][1],exact:true}).click();await heading(foundations[5][1]);
+   await visit('knowledge/#term/discriminant','Discriminant');assert.ok(await link(foundations[5][1]).count());
+   await visit('engineering-academy/index.html#topic/measurement','Measurement');
+   await link(foundations[2][1]).click();await heading(foundations[2][1]);
+  });
   await check('live search, accessible status, blank and no results, query restored on Back',async()=>{
    await visit('knowledge/#search','Search the knowledge base');
    assert.match(await page.locator('#kb-results').textContent(),/Enter a topic/);
@@ -124,11 +164,12 @@ const server=http.createServer(async(req,res)=>{
   for(const width of [320,390,768,1280]){
    await check('responsive layout at '+width+'px',async()=>{
     await page.setViewportSize({width,height:844});
-    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues']]){
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title])]){
      await visit(route,h);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
     }
     await visit('physics/#article/energy-eigenstates','Energy eigenstates');await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('quantum-'+width);
+    await visit('maths/#article/functions',foundations[2][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('foundations-functions-'+width);
    });
   }
   await check('no uncaught page errors or missing local resources',async()=>{assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);});

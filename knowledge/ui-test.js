@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/model','knowledge/demos','knowledge/ui'];
+const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/model','knowledge/demos','knowledge/ui'];
 const script=f=>fs.readFileSync(path.join(root,f+'.js'),'utf8');
 const ctx={window:null};ctx.window=ctx;vm.createContext(ctx);
 for(const f of files.slice(0,-1))vm.runInContext(script(f),ctx,{filename:f});
@@ -55,6 +55,27 @@ check('infinite well quantum number, width, nodes and reset',()=>{
  const p=mount('physics','#article/energy-eigenstates');p.event('model-n','4');assert.match(p.get('model-result').textContent,/internal nodes = 3/);
  p.event('model-L','2');assert.match(p.get('model-result').textContent,/4.000/);
  p.get('model-reset').fire('click');assert.match(p.get('model-result').textContent,/internal nodes = 1/);
+});
+check('eight Foundations routes, lesson order, exercises and all model controls',()=>{
+ const samples=[
+  ['sets-notation','a','8',/intersection = ∅/,/intersection = \[3, 5\]/],
+  ['algebra','a','2',/11\/12/,/7\/12/],
+  ['functions','a','2',/f\(g\(x\)\) = 9/,/f\(g\(x\)\) = 4/],
+  ['exponentials','t','0',/Remaining = 100.00%/,/Remaining = 36.79%/],
+  ['binomial','x','0',/absolute error 0.00000/,/Exact: 1.728/],
+  ['equation-solving','c','4',/no real roots/,/two real roots: -1, 3/],
+  ['trigonometry','theta','90',/tan θ = undefined/,/sin θ = 0.707/],
+  ['waves','phase','90',/time shift = -0.25 s/,/time shift = -0.125 s/]
+ ];
+ for(const [i,[slug,field,v,expected,reset]] of samples.entries()){
+  const p=mount('maths','#article/'+slug);
+  assert.match(p.view.innerHTML,new RegExp('Lesson '+(i+1)+' of 8'));
+  assert.ok(p.view.innerHTML.includes('Check your understanding'));
+  assert.ok(p.view.innerHTML.includes('Related concepts and applications'));
+  const r=p.get('model-result');assert.ok(r,slug);p.event('model-'+field,v);assert.match(r.textContent,expected);
+  p.get('model-reset').fire('click');assert.match(r.textContent,reset);
+  assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'));
+ }
 });
 check('search query route, status, result escaping, empty and no matches',()=>{
  const p=mount('knowledge','#search');assert.match(p.get('kb-results').innerHTML,/Enter a topic/);p.event('kb-query','eigenvalues');

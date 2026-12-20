@@ -1,7 +1,7 @@
 /* Dependency-free data and analytical model checks. Run node knowledge/test.js. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),c={};c.window=c;vm.createContext(c);
-for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/model","knowledge/demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
+for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/model","knowledge/demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
 const K=c.SFS_KNOWLEDGE;
 assert.equal(K.articles.length,c.EA_TOPICS.length+c.EA_DEEP_DIVES.length+c.SFS_CHAPTERS.length);
 assert.equal(K.byId.size,K.articles.length);
@@ -10,7 +10,7 @@ assert.equal(new Set(K.equations.map(e=>e.id)).size,K.equations.length);
 for(const a of K.articles){
  assert.ok(a.title&&a.body&&a.url);
  for(const id of [...a.prerequisites,...a.related]){assert.ok(K.byId.has(id),a.id+" missing "+id);assert.ok(K.related(id).some(x=>x.id===a.id),a.id+" non-reciprocal "+id);}
- if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes"].includes(a.demo));}
+ if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave"].includes(a.demo));}
  const route=a.url.split("#")[0].replace(/^\.\.\//,"");assert.ok(fs.existsSync(path.join(root,route.endsWith("/")?route+"index.html":route)),a.url);
 }
 for(const g of K.catalogue)for(const id of g.links)assert.ok(K.byId.has(id),g.title+": "+id);
@@ -27,4 +27,20 @@ r=modes(2,18,7,0);near(r.w1,3);near(r.w2,4);near(r.x1,1);near(r.x2,0);
 r=modes(2,18,0,3);near(r.x2,0);
 near(well(2,1,.5).density,0);near(well(2,2,.5).energy,1);near(well(3,1,.1).energy,9);
 for(const L of [.5,1,3])for(const n of [1,2,8]){let integral=0;for(let i=0;i<1000;i++)integral+=well(n,L,L*(i+.5)/1000).density*L/1000;near(integral,1);}
-console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search and three analytical models.");
+const F=c.SFS_DEMOS;
+const foundation=K.catalogue.find(g=>g.title==="Foundations");
+assert.equal(foundation.lessons.length,8);assert.ok(foundation.complete);
+for(const id of foundation.lessons){
+ const a=K.byId.get(id);assert.ok(a&&a.sections.length>=5&&a.exercises.length>=2,id);
+ assert.ok(foundation.links.includes(id));assert.ok(K.search(a.title).articles.some(x=>x.id===id),id);
+ assert.ok(K.equations.some(e=>e.entries.some(x=>x.article===id)),id);
+}
+for(const [a,b,c,d,lo,hi,empty] of [[1,5,3,7,3,5,false],[1,3,3,5,3,3,false],[0,2,4,6,4,2,true]]){const r=F.interval(a,b,c,d);assert.equal(r.lo,lo);assert.equal(r.hi,hi);assert.equal(r.empty,empty);}
+let f=F.fractions(1,3,1,4);assert.equal(f.num,7);assert.equal(f.den,12);f=F.fractions(2,4,1,2);assert.equal(f.reducedNum,1);assert.equal(f.reducedDen,1);
+near(F.composition(1,1,1).fg,4);near(F.composition(1,1,1).gf,2);
+near(F.decay(4,4).remaining,1/Math.E);near(F.decay(4,4*Math.log(2)).remaining,.5);
+near(F.binomial(2,.3).exact,F.binomial(2,.3).second);near(F.binomial(3,.2).exact,1.728);near(F.binomial(3,.2).second,1.72);
+for(const [a,b,c,n] of [[1,-2,-3,2],[1,2,1,1],[1,0,1,0],[2,-5,-3,2]]){const r=F.quadratic(a,b,c);assert.equal(r.roots.length,n);for(const root of r.roots)near(a*root*root+b*root+c,0);}
+near(F.circle(180).x,-1);near(F.circle(-90).y,-1);assert.equal(F.circle(90).tan,null);near(F.circle(45).tan,1);
+near(F.wave(2,1,90,0).y,2);near(F.wave(1,2,0,.125).y,1);near(F.wave(1,2,90,0).shift,-.125);near(F.wave(1,2,0,0).period,.5);
+console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search and eleven analytical models and eight complete Foundations lessons.");

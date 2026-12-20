@@ -12,3 +12,10 @@
 .kb-legend i{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--legend-colour)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.kb-main *{scroll-behavior:auto!important}}
 @media(max-width:390px){.kb-search-row button{width:100%}.kb-search-row input[type=search]{flex-basis:100%}.kb-demo-controls output{float:none;display:inline;margin-left:8px}}
+
+.kb-lesson-list{list-style:decimal;padding-left:28px!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:28px;row-gap:12px}
+.kb-lesson-list li::marker{font-weight:600;color:var(--muted)}
+.kb-lesson-list .kb-card{height:100%;box-sizing:border-box}
+.kb-module-nav{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:20px 0}
+.kb-module-nav div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.kb-module-nav a{max-width:100%;overflow-wrap:anywhere}
