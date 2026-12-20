@@ -269,6 +269,18 @@ OVERRIDES.update({
  'ω_(n)=c√λ_(n)=cnπ/L':r'\omega_n=c\sqrt{\lambda_n}=\frac{cn\pi}{L}',
  'ζ=c/(2√(km))':r'\zeta=\frac{c}{2\sqrt{km}}',
 })
+# Structural stiffness worked example: explicit grouping and units.
+OVERRIDES.update({
+ '[[20,−10],[−10,20]]·[u₁,u₂]ᵀ=[30,0]ᵀ':r'\begin{bmatrix}20&-10\\-10&20\end{bmatrix}\begin{bmatrix}u_1\\u_2\end{bmatrix}=\begin{bmatrix}30\\0\end{bmatrix}',
+ '20u₁−10u₂=30':r'20u_1-10u_2=30',
+ '−10u₁+20u₂=0':r'-10u_1+20u_2=0',
+ 'u₁=2u₂':r'u_1=2u_2',
+ '20(2u₂)−10u₂=30':r'20(2u_2)-10u_2=30',
+ '30u₂=30':r'30u_2=30',
+ 'u₂=1 mm':r'u_2=1\,\mathrm{mm}',
+ '20(2)−10(1)=30 N':r'20(2)-10(1)=30\,\mathrm N',
+ '−10(2)+20(1)=0 N':r'-10(2)+20(1)=0\,\mathrm N',
+})
 # Preserve explicitly prose-only teaching relationships as prose rather than fake equations.
 def is_prose(s):
  return not re.search(r'[=≈≤≥∫∮∇∂√∈<>^⁰¹²³⁴ⁿ]',s) and bool(re.search(r'[A-Za-z]{3,}\s+[A-Za-z]{3,}\s+[A-Za-z]{3,}',s))
