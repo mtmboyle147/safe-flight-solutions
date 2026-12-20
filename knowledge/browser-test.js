@@ -9,6 +9,9 @@ const vm=require('node:vm');
 const data={window:{SFS_CHAPTERS:[]}};vm.createContext(data);
 for(const f of ['curriculum','expanded-maths','expanded-physics'])vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,f+'.js'),'utf8'),data);
 const expanded=data.window.SFS_CHAPTERS,expandedGroups=Object.entries(data.window.SFS_CURRICULUM).flatMap(([section,groups])=>groups.filter(g=>g.coverage).map(g=>({...g,section})));
+const engineeringData={window:{}};vm.createContext(engineeringData);
+for(const f of ['curriculum','expansion','interpretation'])vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,'../engineering-academy',f+'.js'),'utf8'),engineeringData);
+const academyTopics=engineeringData.window.EA_TOPICS,interpretation=engineeringData.window.EA_INTERPRETATION;
 const newById=new Map(expanded.map(a=>[a.id,a]));
 const root=path.resolve(__dirname,'..'),prefix='/safe-flight-solutions/';
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
@@ -301,6 +304,33 @@ const server=http.createServer(async(req,res)=>{
    await visit('engineering-academy/index.html#labs','Interactive laboratories');
    assert.equal(await page.locator('#view .subject-card').count(),31);
   });
+  for(const [subject] of engineeringData.window.EA_CATALOG){
+   await check('Academy interpretation: '+subject,async()=>{
+    for(const t of academyTopics.filter(t=>t.subject===subject)){
+     await visit('engineering-academy/index.html#topic/'+t.id,t.title);
+     assert.ok(await page.locator('#interpretation').isVisible(),t.id);
+     assert.equal(await page.locator('.ea-learning-links a').count(),interpretation[t.id].links.length,t.id);
+     await page.locator('#key-terms summary').click();assert.ok(await page.locator('#key-terms dt').count()>=interpretation[t.id].terms.length,t.id);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),t.id+' overflow');
+    }
+   });
+  }
+  await check('Academy coupled spring model and native matrix layout',async()=>{
+   await visit('engineering-academy/index.html#topic/matrices','Matrices');
+   assert.match(await page.locator('#coupling-result').textContent(),/u₁ = 2 mm; u₂ = 1 mm/);
+   await page.locator('#coupling-k').press('Home');assert.match(await page.locator('#coupling-result').textContent(),/u₁ = 3 mm; u₂ = 0 mm/);
+   await page.locator('#coupling-reset').click();assert.match(await page.locator('#coupling-result').textContent(),/u₁ = 2 mm; u₂ = 1 mm/);
+   assert.ok(await page.locator('.sfs-equation-math math').count());
+   await page.locator('#coupling-model canvas').scrollIntoViewIfNeeded();await snapshot('academy-coupling-desktop');
+   await page.locator('.sfs-equation-math math').first().scrollIntoViewIfNeeded();await snapshot('academy-latex-desktop');
+  });
+  await check('LaTeX fractions and equation library source disclosure',async()=>{
+   await visit('maths/#article/equation-solving',foundations[5][1]);assert.ok(await page.locator('.sfs-equation-math math mfrac').count());
+   await visit('knowledge/#equations','Equation library');await page.locator('#kb-filter').fill('Schrödinger');
+   const card=page.locator('.kb-equation').filter({hasText:'Time-independent Schrödinger equation'}).first();
+   assert.ok(await card.locator('math').count());await card.locator('.sfs-source summary').click();
+   assert.ok(await card.locator('.sfs-source code').isVisible());assert.ok((await card.locator('.sfs-source code').textContent()).length>0);
+  });
   await check('not-found routes and malformed term links remain navigable',async()=>{
    await visit('knowledge/#term/%E0%A4%A','Term not found');
    await link('Return to glossary').click();await heading('Glossary');
@@ -327,10 +357,12 @@ const server=http.createServer(async(req,res)=>{
   for(const width of [320,390,768,1280]){
    await check('responsive layout at '+width+'px',async()=>{
     await page.setViewportSize({width,height:844});
-    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title]),...['math:tensor-transform','math:metric-curvature','math:fourier-series','phys:quantum-states','phys:relativistic-spacetime','phys:magnetism-induction'].map(id=>{const a=newById.get(id);return [a.section.toLowerCase()+'/#article/'+id.split(':')[1],a.title]})]){
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],['engineering-academy/index.html#topic/matrices','Matrices'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title]),...['math:tensor-transform','math:metric-curvature','math:fourier-series','phys:quantum-states','phys:relativistic-spacetime','phys:magnetism-induction'].map(id=>{const a=newById.get(id);return [a.section.toLowerCase()+'/#article/'+id.split(':')[1],a.title]})]){
      await visit(route,h);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
     }
+    await visit('engineering-academy/index.html#topic/matrices','Matrices');await page.locator('#coupling-model canvas').scrollIntoViewIfNeeded();await snapshot('academy-coupling-'+width);
+    await page.locator('.sfs-equation-math math').first().scrollIntoViewIfNeeded();await snapshot('academy-latex-'+width);
     await visit('physics/#article/energy-eigenstates','Energy eigenstates');await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('quantum-'+width);
     await visit('maths/#article/functions',foundations[2][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('foundations-functions-'+width);
     await visit('maths/#article/planes-3d',geometry[7][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('geometry-plane-'+width);

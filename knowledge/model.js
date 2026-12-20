@@ -23,12 +23,12 @@
   if(!e.entries.some(x=>x.article===article.id))e.entries.push({article:article.id,notation,meaning});
  }
  for(const t of topics){
-  const d=window.EA_CONTEXT[t.id],g=window.EA_GROUNDING[t.id],f=window.EA_FOUNDATIONS[t.id];
+  const d=window.EA_CONTEXT[t.id],g=window.EA_GROUNDING[t.id],f=window.EA_FOUNDATIONS[t.id],extra=window.EA_INTERPRETATION?.[t.id];
   const article={id:"eng:"+t.id,section:"Engineering Academy",topic:subjects.get(t.subject),title:t.title,description:t.theory,aliases:t.aliases,url:"../engineering-academy/index.html#topic/"+t.id,
-   related:t.related.map(x=>"eng:"+x),prerequisites:(f?.prerequisites||[]).map(x=>"eng:"+x),
-   body:[t.theory,t.formula,t.example,t.caution,d?.context,d?.symbols,g?.why,g?.deep,...(f?.basics||[]),...(f?.derivation||[]),...(f?.example||[])].join(" ")};
+   related:[...t.related.map(x=>"eng:"+x),...(extra?.links||[])],prerequisites:(f?.prerequisites||[]).map(x=>"eng:"+x),
+   body:[t.theory,t.formula,t.example,t.caution,d?.context,d?.symbols,g?.why,g?.deep,...(f?.basics||[]),...(f?.derivation||[]),...(f?.example||[]),extra?.mechanism,extra?.implication,extra?.visual,...(extra?.terms||[]).flatMap(d=>[d.term,d.definition])].join(" ")};
   articles.push(article);
-  for(const entry of g?.terms||[])addTerm(entry.term,entry.definition,article.id);
+  for(const entry of [...(g?.terms||[]),...(extra?.terms||[])])addTerm(entry.term,entry.definition,article.id);
   t.formula.split("; ").forEach((expression,i)=>addEquation(d?.names[i]||t.title,expression,d?.symbols||"",t.caution,article));
  }
  for(const d of window.EA_DEEP_DIVES){
