@@ -434,7 +434,7 @@ window.SFS_CHAPTERS.push(
     "A power gives a short way to write repeated multiplication. In 2³ the base is 2 and the exponent is 3, so the instruction is 2×2×2=8. Multiplying 2³ by 2² means multiplying five twos, giving 2⁵=32. With the same nonzero base, dividing cancels repeated factors: 2³/2³=1, hence 2⁰=1. A negative exponent means a reciprocal, not a negative number: 2⁻²=1/2²=1/4.",
     "A root undoes a power. A square of side 3 has area 9 because 3×3=9. Its side is √9=3, the principal (nonnegative) square root. The question “which real numbers square to 9?” has two answers, +3 and −3. This is why √(x²)=|x| rather than always x. A cube root undoes cubing: the cube root of −8 is −2. Fractional powers describe roots, e.g. 16^(1/2)=4 and 8^(1/3)=2; positive bases avoid complications when using arbitrary real exponents.",
     "An exact irrational root left as a root is called a surd. For example, √12=√(4×3)=2√3. To remove a root from the denominator 1/(√3+1), multiply top and bottom by √3−1; the denominator becomes 3−1=2, so the result is (√3−1)/2. Multiplying top and bottom by the same nonzero number preserves the fraction.",
-    "Scientific notation writes a nonzero value as a number of magnitude between 1 and 10 times a power of ten. 4.5×10⁻⁶ metres is 0.0000045 metres, or 4.5 micrometres. When converting areas, square the unit conversion: 1 mm is 0.001 m, so 1 mm² is 0.001×0.001 m²=0.000001 m². The exponent applies to the unit as well."
+    "Scientific notation writes a nonzero value as a number whose magnitude is at least 1 and less than 10, multiplied by a power of ten. 4.5×10⁻⁶ metres is 0.0000045 metres, or 4.5 micrometres. When converting areas, square the unit conversion: 1 mm is 0.001 m, so 1 mm² is 0.001×0.001 m²=0.000001 m². The exponent applies to the unit as well."
    ]
   ],
   [
@@ -1481,7 +1481,7 @@ window.SFS_CHAPTERS.push(
     "As a point moves around the unit circle, its height rises from zero to one, returns to zero, drops to negative one and returns to zero. Plotting this height against angle produces the sine wave. Its horizontal coordinate produces the cosine wave, which starts at one. Both repeat after a full turn (2π radians).",
     "Tangent is the ratio of the height to the horizontal coordinate. Near angles where the horizontal coordinate is zero the ratio becomes unbounded and at those exact angles it is undefined. Its graph repeats after π, half a turn.",
     "An inverse trigonometric function asks for an angle given a ratio. Because the sine wave repeats, different angles can have the same sine. For example, sin 30°=sin 150°=0.5. To return a single answer, arcsin uses a specified principal range (−90° to 90°); arccos uses 0° to 180°; arctan uses −90° to 90° without the endpoints. The principal answer is not necessarily every solution.",
-    "A reference angle is a positive acute angle between the terminal direction and the horizontal axis. Use the signs of horizontal and vertical coordinates to locate the correct quadrant. For instance, cosine is negative on the left of the unit circle. If cos θ=−√2/2, both 135° and 225° work in one complete turn."
+    "A reference angle is the smallest nonnegative angle between the terminal direction and the horizontal axis; away from the coordinate axes it is acute. Use the signs of horizontal and vertical coordinates to locate the correct quadrant. For instance, cosine is negative on the left of the unit circle. If cos θ=−√2/2, both 135° and 225° work in one complete turn."
    ]
   ],
   [

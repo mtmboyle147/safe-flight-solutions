@@ -316,6 +316,7 @@ const server=http.createServer(async(req,res)=>{
    await link('Eigenvalues and eigenvectors').click();await heading('Eigenvalues and eigenvectors');
    await visit('engineering-academy/index.html#deep/partial-derivatives','Partial differentiation');
    await link('Open the full Maths chapter →').click();await page.locator('.deep-section').first().waitFor();assert.ok(page.url().includes('/maths/#deep/partial-derivatives'));
+   assert.ok(await page.locator('.deep-section a[href="../maths/#article/vector-algebra"]').count());
    await visit('engineering-academy/index.html#deep/partial-differential-equations','Partial differential equations');await link('Open the full Maths chapter →').click();await page.locator('#deep-mode-visual canvas').waitFor();assert.ok(page.url().includes('/maths/#deep/partial-differential-equations'));
    await visit('engineering-academy/index.html#labs','Interactive laboratories');
    assert.equal(await page.locator('#view .subject-card').count(),31);
@@ -324,7 +325,9 @@ const server=http.createServer(async(req,res)=>{
    await check('Academy interpretation: '+subject,async()=>{
     for(const t of academyTopics.filter(t=>t.subject===subject)){
      await visit('engineering-academy/index.html#topic/'+t.id,t.title);
-     assert.ok(await page.locator('#interpretation').isVisible(),t.id);assert.equal(await page.locator('.ea-zero-start').count(),1,t.id);assert.ok(await page.locator('.ea-zero-cell').count()>=3,t.id);
+     assert.ok(await page.locator('#interpretation').isVisible(),t.id);
+     assert.ok(await page.locator('.example-result').isVisible(),t.id+' result');
+     assert.ok(await page.locator('#engineering-depth .advanced-bridge').isVisible(),t.id+' deeper theory');assert.equal(await page.locator('.ea-zero-start').count(),1,t.id);assert.ok(await page.locator('.ea-zero-cell').count()>=3,t.id);
      assert.equal(await page.locator('.ea-learning-links a').count(),new Set([...(ownership[t.id]?.links||[]),...interpretation[t.id].links]).size,t.id);
      await page.locator('#key-terms summary').click();assert.ok(await page.locator('#key-terms dt').count()>=interpretation[t.id].terms.length,t.id);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),t.id+' overflow');

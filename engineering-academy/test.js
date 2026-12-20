@@ -121,6 +121,15 @@ assert.ok(open('#home').includes('Engineering Academy'));
 for(const s of subjects){let html=open('#subject/'+s.id);assert.ok(html.includes('Available lessons'));checkLinks(html)}
 for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));assert.ok(html.includes('Start from the fundamentals'));assert.ok(html.includes('Worked example — step by step'));assert.ok(html.includes('Check your understanding'));assert.ok(html.includes('Beyond the fundamentals'));assert.ok(html.includes('<details class="scaffold-details derivation-details" id="derivation">'));assert.ok(html.includes('<details class="scaffold-details foundation-details"'));assert.ok(html.includes('class="ea-zero-start"'));if(ctx.SFS_TOPIC_OWNERSHIP[t.id]?.primary.startsWith("math:")&&t.id!=="matrices")assert.ok(html.includes("Optional mathematical reminder"));else assert.ok(html.includes('<details class="scaffold-details foundation-details" open>'));assert.equal((html.match(/data-jump=/g)||[]).length,8);assert.ok(html.includes('Why do we need this?'));assert.ok(html.includes('Key terms & definitions'));assert.ok(html.includes('Result & engineering meaning'));assert.ok(html.includes('example-steps'));assert.ok(html.includes('advanced-bridge'));checkLinks(html)}
 assert.equal(Object.keys(ctx.EA_INTERPRETATION).length,106);
+// Ensure the learner encounters definitions, notation and the example result
+// before its deeper interpretation, including Maths-owned application routes.
+for(const t of topics){
+ const html=open('#topic/'+t.id);
+ const ordered=['id="key-terms"','id="interpretation"','class="notation"','class="equation-list"','class="example-result"','id="engineering-depth"','class="scaffold-check"'];
+ const positions=ordered.map(marker=>html.indexOf(marker));
+ assert.ok(positions.every((v,i)=>v>=0&&(i===0||v>positions[i-1])),t.id+' teaching sequence');
+}
+
 for(const t of topics){const extra=ctx.EA_INTERPRETATION[t.id];assert.ok(extra.mechanism.length>140&&extra.implication.length>140&&extra.visual.length>30,t.id);assert.ok(extra.terms.length>=4&&extra.links.some(l=>l.startsWith('math:'))&&extra.links.some(l=>l.startsWith('phys:')),t.id);const html=open('#topic/'+t.id);assert.ok(html.includes('What it really means')&&html.includes('From theory to engineering application')&&html.includes('How to read the'),t.id);for(const term of extra.terms)assert.ok(term.term&&term.definition,t.id);}
 const coupled=ctx.EA_INTERPRETATION_VISUALS.coupled;
 for(const k of [0,2,10,30])for(const f1 of [-40,0,30,40])for(const f2 of [-40,0,40]){const r=coupled(k,f1,f2);assert.ok(r.residual.every(x=>Math.abs(x)<1e-10));assert.ok(Math.abs(r.reactions[0]+r.reactions[1]+f1+f2)<1e-10);if(k===0){assert.equal(r.u1,f1/10);assert.equal(r.u2,f2/10);}}
