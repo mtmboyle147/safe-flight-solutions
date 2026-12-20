@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/geometry-chapters','knowledge/calculus-chapters','knowledge/model','knowledge/demos','knowledge/geometry-demos','knowledge/calculus-demos','knowledge/ui'];
+const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/geometry-chapters','knowledge/calculus-chapters','knowledge/applications-chapters','knowledge/model','knowledge/demos','knowledge/geometry-demos','knowledge/calculus-demos','knowledge/applications-demos','knowledge/ui'];
 const script=f=>fs.readFileSync(path.join(root,f+'.js'),'utf8');
 const ctx={window:null};ctx.window=ctx;vm.createContext(ctx);
 for(const f of files.slice(0,-1))vm.runInContext(script(f),ctx,{filename:f});
@@ -127,6 +127,27 @@ check('ten Single-variable calculus routes, lesson order, examples, controls and
   if(slug==='improper-integrals'){p.event('model-p','0.5');assert.match(r.textContent,/Diverges: power-law/);}
   p.get('model-reset').fire('click');assert.match(r.textContent,reset);
   assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'));
+ }
+});
+check('ten Applications of calculus routes, lesson order, controls and limiting cases',()=>{
+ const samples=[
+  ['implicit-differentiation','theta','0',/Vertical tangent/,/Slope dy\/dx = -0.667/],
+  ['parametric-differentiation','t','0',/Vertical tangent/,/Slope dy\/dx = 1/],
+  ['related-rates','Q','0',/Stationary/,/dh\/dt = 0.159/],
+  ['uncertainty-calculus','r','0',/worst-case ±1%/,/worst-case ±5%/],
+  ['linear-approximation','h','0',/approximation − exact = 0/,/approximation − exact = 0.01393/],
+  ['curve-sketching','p','0',/Stationary inflection/,/Local maximum at x = -1/],
+  ['optimisation','r','1',/excess area = 0%/,/optimal radius = 1/],
+  ['area-between-curves','b','3',/geometric area = 6.333/,/geometric area = 4.5/],
+  ['volumes-revolution','axis','1',/y-axis: cylinder with conical void; volume = 16.755/,/x-axis: cone; volume = 8.378/],
+  ['arc-length','n','40',/missing length = 0.00009/,/Exact arc length = 2.95789/]
+ ];
+ for(const [i,[slug,field,v,expected,reset]] of samples.entries()){
+  const p=mount('maths','#article/'+slug);assert.match(p.view.innerHTML,new RegExp('Lesson '+(i+1)+' of 10'));
+  assert.ok(p.view.innerHTML.includes('Check your understanding'));assert.ok(p.view.innerHTML.includes('Related concepts and applications'));
+  const r=p.get('model-result');assert.match(r.textContent,reset);p.event('model-'+field,v);assert.match(r.textContent,expected);
+  if(slug==='volumes-revolution'){const before=r.textContent;p.event('model-view','60');assert.equal(r.textContent,before);}
+  p.get('model-reset').fire('click');assert.match(r.textContent,reset);assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'));
  }
 });
 check('search query route, status, result escaping, empty and no matches',()=>{

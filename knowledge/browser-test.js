@@ -208,6 +208,52 @@ const server=http.createServer(async(req,res)=>{
    await visit('knowledge/#term/integrable%20singularity','Integrable singularity');assert.ok(await link(calculus[9][1]).count());
    await visit('engineering-academy/index.html#topic/energy','Work, energy');await link(calculus[5][1]).click();await heading(calculus[5][1]);
   });
+  const applications=[
+   ['implicit-differentiation','Implicit differentiation and constrained curves',[['theta',0,/Vertical tangent/],['theta',90,/Slope dy\/dx = 0/]],/Slope dy\/dx = -0.667/],
+   ['parametric-differentiation','Parametric curves, motion and tangent vectors',[['t',-1,/Slope dy\/dx = -1/],['t',0,/Vertical tangent/]],/Slope dy\/dx = 1/],
+   ['related-rates','Related rates and time-dependent constraints',[['Q',0,/Stationary/],['Q',-.5,/Falling/]],/dh\/dt = 0.159/],
+   ['uncertainty-calculus','Small variations, sensitivity and uncertainty propagation',[['r',0,/worst-case ±1%; exact gain \+1%/]],/worst-case ±5%; exact gain \+5.0804%/],
+   ['linear-approximation','Linear approximation, differentials and local models',[['h',0,/approximation − exact = 0/]],/approximation − exact = 0.01393/],
+   ['curve-sketching','Curve sketching, stationary points and inflection',[['p',0,/Stationary inflection/],['p',-1,/No stationary points/]],/Local maximum at x = -1/],
+   ['optimisation','Optimisation with constraints and feasible domains',[['r',1,/excess area = 0%/]],/optimal radius = 1/],
+   ['area-between-curves','Areas between curves and accumulated differences',[['b',3,/Signed integral = 2.667; geometric area = 6.333/]],/Signed integral = 4.5; geometric area = 4.5/],
+   ['volumes-revolution','Volumes of revolution, discs, washers and shells',[['axis',1,/y-axis: cylinder with conical void; volume = 16.755/],['view',60,/y-axis: cylinder with conical void; volume = 16.755/]],/x-axis: cone; volume = 8.378/],
+   ['arc-length','Arc length of Cartesian and parametric curves',[['n',40,/missing length = 0.00009/]],/Exact arc length = 2.95789/]
+  ];
+  await check('Applications of calculus ordered learning sequence and worked exercises',async()=>{
+   await visit('maths/','Maths');
+   await page.locator('.kb-lesson-list').getByRole('link',{name:new RegExp(applications[0][1])}).click();
+   for(const [i,[slug,title]] of applications.entries()){
+    await heading(title);assert.match(await page.locator('.kb-module-nav').first().textContent(),new RegExp('Lesson '+(i+1)+' of 10'));
+    const practice=page.locator('section').filter({has:page.getByRole('heading',{name:'Check your understanding',exact:true})});
+    assert.equal(await practice.locator('details').count(),3);
+    await practice.locator('summary').first().click();assert.ok(await practice.locator('details').first().getAttribute('open')!==null);
+    if(i+1<applications.length)await page.locator('.kb-module-nav').first().getByRole('link',{name:applications[i+1][1]+' →',exact:true}).click();
+   }
+  });
+  for(const [slug,title,steps,reset] of applications){
+   await check('Applications model: '+slug,async()=>{
+    await visit('maths/#article/'+slug,title);assert.match(await result(),reset);
+    for(const [field,value,expected] of steps){
+     const control=page.locator('#model-'+field),step=Number(await control.getAttribute('step')),current=Number(await control.inputValue());
+     if(value===Number(await control.getAttribute('min')))await control.press('Home');
+     else if(value===Number(await control.getAttribute('max')))await control.press('End');
+     else{const n=Math.round((value-current)/step);for(let i=0;i<Math.abs(n);i++)await control.press(n>0?'ArrowRight':'ArrowLeft');}
+     assert.equal(Number(await control.inputValue()),value);assert.match(await result(),expected);
+    }
+    await page.locator('#model-reset').click();assert.match(await result(),reset);
+    assert.ok(await page.locator('#model canvas').getAttribute('aria-label'));
+    await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('applications-'+slug);
+   });
+  }
+  await check('Applications search, equation index, glossary and engineering back-links',async()=>{
+   await visit('knowledge/#search','Search the knowledge base');await page.locator('#kb-query').fill('arc length');
+   await page.locator('#kb-results').getByRole('link',{name:new RegExp(applications[9][1])}).first().click();await heading(applications[9][1]);
+   await visit('knowledge/#equations','Equation library');await page.locator('#kb-filter').fill('Parametric arc length');
+   const card=page.locator('.kb-equation').filter({hasText:'Parametric arc length'}).first();await card.locator('summary').first().click();await card.getByRole('link',{name:applications[9][1],exact:true}).click();await heading(applications[9][1]);
+   await visit('knowledge/#term/rectifiable%20curve','Rectifiable curve');assert.ok(await link(applications[9][1]).count());
+   await visit('engineering-academy/index.html#topic/section-properties','Centroids');await link(applications[7][1]).click();await heading(applications[7][1]);
+  });
   await check('live search, accessible status, blank and no results, query restored on Back',async()=>{
    await visit('knowledge/#search','Search the knowledge base');
    assert.match(await page.locator('#kb-results').textContent(),/Enter a topic/);
@@ -258,7 +304,7 @@ const server=http.createServer(async(req,res)=>{
   for(const width of [320,390,768,1280]){
    await check('responsive layout at '+width+'px',async()=>{
     await page.setViewportSize({width,height:844});
-    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title])]){
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title])]){
      await visit(route,h);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
     }
@@ -267,6 +313,8 @@ const server=http.createServer(async(req,res)=>{
     await visit('maths/#article/planes-3d',geometry[7][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('geometry-plane-'+width);
     await visit('maths/#article/integration-substitution',calculus[6][1]);await page.locator('#demo').scrollIntoViewIfNeeded();if(width<=390)assert.equal(await page.locator('#model canvas').getAttribute('height'),'850');await snapshot('calculus-substitution-'+width);
     await visit('maths/#article/definite-integration',calculus[5][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('calculus-riemann-'+width);
+    await visit('maths/#article/volumes-revolution',applications[8][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('applications-volume-'+width);
+    await visit('maths/#article/uncertainty-calculus',applications[3][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('applications-uncertainty-'+width);
    });
   }
   await check('no uncaught page errors or missing local resources',async()=>{assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);});

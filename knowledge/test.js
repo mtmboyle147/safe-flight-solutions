@@ -1,7 +1,7 @@
 /* Dependency-free data and analytical model checks. Run node knowledge/test.js. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),c={};c.window=c;vm.createContext(c);
-for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
+for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/applications-chapters","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos","knowledge/applications-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
 const K=c.SFS_KNOWLEDGE;
 assert.equal(K.articles.length,c.EA_TOPICS.length+c.EA_DEEP_DIVES.length+c.SFS_CHAPTERS.length);
 assert.equal(K.byId.size,K.articles.length);
@@ -10,7 +10,7 @@ assert.equal(new Set(K.equations.map(e=>e.id)).size,K.equations.length);
 for(const a of K.articles){
  assert.ok(a.title&&a.body&&a.url);
  for(const id of [...a.prerequisites,...a.related]){assert.ok(K.byId.has(id),a.id+" missing "+id);assert.ok(K.related(id).some(x=>x.id===a.id),a.id+" non-reciprocal "+id);}
- if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave",...c.SFS_DEMOS.geometry.types,...c.SFS_DEMOS.calculus.types].includes(a.demo));}
+ if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave",...c.SFS_DEMOS.geometry.types,...c.SFS_DEMOS.calculus.types,...c.SFS_DEMOS.applications.types].includes(a.demo));}
  const route=a.url.split("#")[0].replace(/^\.\.\//,"");assert.ok(fs.existsSync(path.join(root,route.endsWith("/")?route+"index.html":route)),a.url);
 }
 for(const g of K.catalogue)for(const id of g.links)assert.ok(K.byId.has(id),g.title+": "+id);
@@ -84,4 +84,21 @@ for(const b of [.5,1,2,3]){const r=C.substitution(b);near(r.original,r.transform
 for(const b of [.5,1,2]){const r=C.parts(b);near(r.boundary-r.remainder,r.integral);assert.ok(r.integral>=0);}
 for(const b of [2,3,5])for(const x of [0,1,4]){const r=C.partial(b,x);near(r.positive+r.negative,r.original);near(r.sum,r.original);}
 for(const b of [2,10,40]){near(C.improper(1,b).partial,Math.log(b));assert.equal(C.improper(1,b).converges,false);assert.equal(C.improper(.5,b).converges,false);near(C.improper(2,b).partial,1-1/b);near(C.improper(2,b).tail,1/b);near(C.improper(2,b).limit,1);}
-console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search, 29 analytical models and 26 complete Maths lessons.");
+const A=F.applications,apps=K.catalogue.find(g=>g.title==="Applications of calculus");
+assert.equal(apps.lessons.length,10);assert.ok(apps.complete);assert.equal(A.types.length,10);
+for(const id of apps.lessons){
+ const a=K.byId.get(id);assert.ok(a&&a.sections.length>=5&&a.exercises.length>=2,id);
+ assert.ok(apps.links.includes(id));assert.ok(K.search(a.title).articles.some(x=>x.id===id),id);
+ assert.ok(K.equations.some(e=>e.entries.some(x=>x.article===id)),id);
+}
+for(const a of [1,3,4])for(const b of [1,2,4])for(const t of [0,45,90,180,270,360]){const r=A.implicit(a,b,t);near(r.x*r.x/(a*a)+r.y*r.y/(b*b),1);near(r.dx*r.nx+r.dy*r.ny,0);if(t%180===0)assert.equal(r.slope,null);}
+near(A.parametric(-1).slope,-1);near(A.parametric(1).slope,1);assert.equal(A.parametric(0).slope,null);
+for(const Q of [-1,0,1]){const r=A.rates(2,.5,Q);near(r.area,Math.PI);near(r.area*r.dh,Q);}
+let u=A.uncertainty(2,1);near(u.bound,5);near(u.upper,5.0804);near(u.lower,4.9204);near(u.rss,Math.sqrt(17));near(A.uncertainty(0,1).upper,1);near(A.uncertainty(0,0).rss,0);
+for(const a of [1,4]){near(A.linear(a,0).error,0);for(const h of [-.75,.5,1.5])assert.ok(A.linear(a,h).error>0);}
+assert.equal(A.curve(-1).stationary.length,0);assert.equal(A.curve(0).kind,"stationary inflection");vectorNear(A.curve(1).stationary,[-1,1]);
+for(const q of [.5,1,2]){const r=Math.cbrt(q),o=A.optimum(q,r);near(o.h,2*r);near(o.S,o.min);near(o.excess,0);assert.ok(A.optimum(q,2).S>=o.min);}
+near(A.area(-1).signed,0);near(A.area(2).signed,4.5);near(A.area(3).signed,8/3);near(A.area(3).geometric,19/3);
+for(const L of [1,2,3])for(const k of [.5,1,1.5])for(const axis of [0,1]){const r=A.volume(axis,L,k,.5);near(r.V,(axis?2*k:k*k)*Math.PI*L**3/3);let total=0;for(let i=0;i<10000;i++){total+=A.volume(axis,L,k,(i+.5)/10000).area*r.height/10000;}assert.ok(Math.abs(total-r.V)<1e-6);}
+for(const b of [.5,2,3]){const low=A.length(b,2),high=A.length(b,40);assert.ok(low.error>high.error&&high.error>0);near(low.exact,high.exact);}
+console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search, 39 analytical models and 36 complete Maths lessons.");
