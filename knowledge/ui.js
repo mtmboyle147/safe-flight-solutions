@@ -6,19 +6,21 @@
  const list=as=>as.map(a=>'<li>'+link(a)+' <span class="kb-meta"> · '+html(a.section)+'</span></li>').join("");
  const termURL=t=>"../knowledge/#term/"+t.id;
  const lessonGroups=()=>window.SFS_CURRICULUM[section].map(g=>{
-   const linked=g.links.map(id=>K.byId.get(id));return '<section class="kb-card"><span class="kb-meta">'+html(g.level)+'</span><h3>'+html(g.title)+'</h3><p>'+html(g.topics)+'</p>'+(linked.length?'<h4>'+ (g.complete?'Full module · '+g.lessons.length+' lessons':'Available reading') +'</h4><ul>'+list(linked)+'</ul>':'<p class="kb-meta">Full lessons planned</p>')+'</section>';
+   const linked=g.links.map(id=>K.byId.get(id));return '<section class="kb-card"><span class="kb-meta">'+html(g.level)+'</span><h3>'+html(g.title)+'</h3><p>'+html(g.topics)+'</p>'+(linked.length?'<h4>'+ (g.lessons?(g.complete?'Full module':'Core refresher')+' · '+g.lessons.length+' lessons':'Available reading') +'</h4><ul>'+list(linked)+'</ul>':'<p class="kb-meta">Full lessons planned</p>')+'</section>';
  }).join("");
  function subjectReading(){
-  if(section!=="maths")return '<div class="kb-grid">'+K.articles.filter(a=>a.section.toLowerCase()===section).map(articleCard).join("")+'</div>';
-  const modules=window.SFS_CURRICULUM.maths.filter(g=>g.complete&&g.lessons),used=new Set(modules.flatMap(g=>g.lessons));
-  return modules.map(g=>'<section class="kb-module"><h3>'+html(g.title)+' <span class="kb-meta">· '+html(g.level)+' · '+g.lessons.length+' lessons</span></h3><ol class="kb-lesson-list">'+g.lessons.map(id=>'<li>'+articleCard(K.byId.get(id))+'</li>').join("")+'</ol></section>').join("")+'<h3>Further reading</h3><div class="kb-grid">'+K.articles.filter(a=>a.section==="Maths"&&!used.has(a.id)).map(articleCard).join("")+'</div>';
+  const modules=window.SFS_CURRICULUM[section].filter(g=>g.lessons),used=new Set(modules.flatMap(g=>g.lessons));
+  return '<p class="kb-muted">Choose a module to follow its ordered lessons. The original detailed Year 1 modules are expanded; the newer core refreshers can be opened as needed.</p>'+modules.map((g,i)=>{
+    const heading=html(g.title)+' <span class="kb-meta">· '+html(g.level)+' · '+g.lessons.length+' lessons</span>',lessons='<ol class="kb-lesson-list">'+g.lessons.map(id=>'<li>'+articleCard(K.byId.get(id))+'</li>').join("")+'</ol>';
+    return g.complete?'<section class="kb-module"><h3>'+heading+'</h3>'+lessons+'</section>':'<details class="kb-module kb-module-fold"'+(section==="physics"&&i===0?' open':'')+'><summary><strong>'+heading+'</strong></summary><p class="kb-muted">'+html(g.topics)+'</p>'+lessons+'</details>';
+  }).join("")+ (K.articles.some(a=>a.section.toLowerCase()===section&&!used.has(a.id))?'<h3>Further reading</h3><div class="kb-grid">'+K.articles.filter(a=>a.section.toLowerCase()===section&&!used.has(a.id)).map(articleCard).join("")+'</div>':'');
  }
- const portal=()=>'<div class="kb-intro"><h1>'+ (section==="maths"?"Maths":"Physics")+'</h1><p class="lead">'+(section==="maths"?"Rebuild mathematical understanding from foundations to the methods that describe physical systems.":"Explore the laws of nature, their mathematical foundations and their engineering implications.")+'</p></div><h2>Start exploring</h2>'+subjectReading()+'<h2>Curriculum</h2><p class="kb-muted">Planned coverage alongside available reading. Engineering refreshers and extended lessons remain available at their original addresses.</p><div class="kb-grid">'+lessonGroups()+'</div>';
+ const portal=()=>'<div class="kb-intro"><h1>'+ (section==="maths"?"Maths":"Physics")+'</h1><p class="lead">'+(section==="maths"?"Rebuild mathematical understanding from foundations to the methods that describe physical systems.":"Explore the laws of nature, their mathematical foundations and their engineering implications.")+'</p></div><h2>Start exploring</h2>'+subjectReading()+'<h2>Curriculum</h2><p class="kb-muted">All curriculum areas now have core reading. These refreshers introduce the main undergraduate methods; further depth and practice can be added. Engineering refreshers and extended lessons remain at their original addresses.</p><div class="kb-grid">'+lessonGroups()+'</div>';
  function groupedLinks(as){return ['Maths','Physics','Engineering Academy'].map(s=>{const group=as.filter(a=>a.section===s);return group.length?'<div><h3>'+html(s)+'</h3><ul>'+list(group)+'</ul></div>':""}).join("");}
  function moduleNav(a){
-  const module=window.SFS_CURRICULUM.maths.find(g=>g.lessons?.includes(a.id));if(!module)return "";
+  const module=window.SFS_CURRICULUM[a.section.toLowerCase()].find(g=>g.lessons?.includes(a.id));if(!module)return "";
   const i=module.lessons.indexOf(a.id),prev=K.byId.get(module.lessons[i-1]),next=K.byId.get(module.lessons[i+1]);
-  return '<nav class="kb-module-nav" aria-label="'+html(module.title)+' lesson sequence"><span class="kb-meta">'+html(module.title)+' · Lesson '+(i+1)+' of '+module.lessons.length+'</span><div>'+(prev?'<a href="'+url(prev)+'">← '+html(prev.title)+'</a>':'<a href="../maths/">Maths overview</a>')+(next?'<a href="'+url(next)+'">'+html(next.title)+' →</a>':'<a href="../maths/">Return to curriculum →</a>')+'</div></nav>';
+  return '<nav class="kb-module-nav" aria-label="'+html(module.title)+' lesson sequence"><span class="kb-meta">'+html(module.title)+' · Lesson '+(i+1)+' of '+module.lessons.length+'</span><div>'+(prev?'<a href="'+url(prev)+'">← '+html(prev.title)+'</a>':'<a href="../'+html(a.section.toLowerCase())+'/">'+html(a.section)+' overview</a>')+(next?'<a href="'+url(next)+'">'+html(next.title)+' →</a>':'<a href="../'+html(a.section.toLowerCase())+'/">Return to curriculum →</a>')+'</div></nav>';
  }
  function article(a){
   // Link the first textual mention of each explicitly defined chapter term.

@@ -50,12 +50,10 @@
  const byId=new Map(articles.map(a=>[a.id,a]));
  // Index textual occurrences, independently of explicit definitions. Boundaries
  // avoid false hits such as "mass" inside "amass". Not a linguistic parser.
+ const patterns=[...terms].map(([key,t])=>[key,t,new RegExp("(^|[^\\p{L}\\p{N}])"+key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^\\p{L}\\p{N}])","u")]);
  for(const a of articles){
   const corpus=normal([a.title,a.description,...a.aliases,a.body].join(" "));a.searchText=corpus;
-  for(const [key,t] of terms){
-   const pattern=key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-   if(new RegExp("(^|[^\\p{L}\\p{N}])"+pattern+"($|[^\\p{L}\\p{N}])","u").test(corpus))t.articles.add(a.id);
-  }
+  for(const [key,t,pattern] of patterns){if(corpus.includes(key)&&pattern.test(corpus))t.articles.add(a.id);}
  }
  for(const e of equations)e.id=encodeURIComponent(e.key);
  const library=[...terms.values()].sort((a,b)=>a.name.localeCompare(b.name));

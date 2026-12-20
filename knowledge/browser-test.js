@@ -5,6 +5,11 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
+const vm=require('node:vm');
+const data={window:{SFS_CHAPTERS:[]}};vm.createContext(data);
+for(const f of ['curriculum','expanded-maths','expanded-physics'])vm.runInContext(require('node:fs').readFileSync(path.join(__dirname,f+'.js'),'utf8'),data);
+const expanded=data.window.SFS_CHAPTERS,expandedGroups=Object.entries(data.window.SFS_CURRICULUM).flatMap(([section,groups])=>groups.filter(g=>g.coverage).map(g=>({...g,section})));
+const newById=new Map(expanded.map(a=>[a.id,a]));
 const root=path.resolve(__dirname,'..'),prefix='/safe-flight-solutions/';
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const server=http.createServer(async(req,res)=>{
@@ -19,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
 (async()=>{
  await new Promise((resolve,reject)=>server.listen(0,'127.0.0.1',resolve).once('error',reject));
  const base='http://127.0.0.1:'+server.address().port+prefix;
- const browser=await chromium.launch();
+ const browser=await chromium.launch(process.env.SFS_CHROMIUM_PATH?{executablePath:process.env.SFS_CHROMIUM_PATH}:{});
  let passed=0;const failures=[];
  const check=async(name,test)=>{try{await test();passed++;console.log('PASS '+name);}catch(error){failures.push(name);console.error('FAIL '+name+': '+error.message);}};
  const screenshots=process.env.SFS_SCREENSHOTS;
@@ -47,7 +52,7 @@ const server=http.createServer(async(req,res)=>{
    for(const [route,title] of [['mech-log/','Your maintenance experience, organised.'],['vfrt/','VFRT'],['check/','Check'],['readspeed/','ReadSpeed'],['scran-plan/','Scran Plan']])await visit(route,title);
   });
   await check('eigenvalues chart, keyboard controls and reset',async()=>{
-   await visit('maths/','Maths');await link('Eigenvalues and eigenvectors').first().click();await heading('Eigenvalues and eigenvectors');
+   await visit('maths/','Maths');await link('Eigenvalues and eigenvectors').filter({visible:true}).first().click();await heading('Eigenvalues and eigenvectors');
    assert.match(await result(),/Eigenvector: scaling factor 3.000/);
    await page.locator('#model-theta').press('Home');assert.match(await result(),/Not an eigenvector/);
    await page.locator('#model-reset').click();assert.equal(await page.locator('#model-theta').inputValue(),'45');
@@ -301,10 +306,28 @@ const server=http.createServer(async(req,res)=>{
    await link('Return to glossary').click();await heading('Glossary');
    await visit('maths/#article/not-a-chapter','Article not found');await link('Return to overview').click();await heading('Maths');
   });
+  for(const g of expandedGroups){
+   await check('expanded module: '+g.title,async()=>{
+    for(const id of g.lessons){const a=newById.get(id);if(!a)continue;
+     await visit(g.section+'/#article/'+id.split(':')[1],a.title);
+     assert.ok((await page.locator('.kb-module-nav').first().textContent()).includes('Lesson '+(g.lessons.indexOf(id)+1)+' of '+g.lessons.length),id);
+     const control=page.locator('#model input[type=range]').first(),before=await result();assert.ok(before,id);assert.ok(await page.locator('#model canvas').getAttribute('aria-label'),id);
+     await control.press('Home');assert.ok(await result(),id);await control.press('End');assert.ok(await result(),id);await page.locator('#model-reset').click();assert.equal(await result(),before,id);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),id+' horizontal overflow');
+    }
+   });
+  }
+  await check('expanded glossary, equation index and cross-disciplinary links',async()=>{
+   await visit('knowledge/#search/tensor','Search the knowledge base');assert.ok(await page.locator('#kb-results').getByRole('link',{name:/Tensor components/}).count());
+   await visit('knowledge/#term/Metric%20tensor','Metric tensor');await page.getByRole('heading',{name:'Definitions in context'}).waitFor();
+   await visit('knowledge/#equations','Equation library');await page.locator('#kb-filter').fill('Passive stress rotation');assert.ok(await page.locator('.kb-equation').count());
+   await visit('maths/#article/tensor-transform',newById.get('math:tensor-transform').title);assert.ok(await page.getByRole('link',{name:/Stress & strain tensors/}).count());
+   await visit('physics/#article/quantum-states',newById.get('phys:quantum-states').title);assert.ok(await page.getByRole('link',{name:/Eigenvalues and eigenvectors/}).count());
+  });
   for(const width of [320,390,768,1280]){
    await check('responsive layout at '+width+'px',async()=>{
     await page.setViewportSize({width,height:844});
-    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title])]){
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title]),...applications.map(([slug,title])=>['maths/#article/'+slug,title]),...['math:tensor-transform','math:metric-curvature','math:fourier-series','phys:quantum-states','phys:relativistic-spacetime','phys:magnetism-induction'].map(id=>{const a=newById.get(id);return [a.section.toLowerCase()+'/#article/'+id.split(':')[1],a.title]})]){
      await visit(route,h);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
     }
@@ -315,6 +338,7 @@ const server=http.createServer(async(req,res)=>{
     await visit('maths/#article/definite-integration',calculus[5][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('calculus-riemann-'+width);
     await visit('maths/#article/volumes-revolution',applications[8][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('applications-volume-'+width);
     await visit('maths/#article/uncertainty-calculus',applications[3][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('applications-uncertainty-'+width);
+    for(const id of ['math:tensor-transform','math:fourier-series','phys:quantum-states']){const a=newById.get(id);await visit(a.section.toLowerCase()+'/#article/'+id.split(':')[1],a.title);await page.locator('#model canvas').scrollIntoViewIfNeeded();await snapshot('expanded-'+id.split(':')[1]+'-'+width);}
    });
   }
   await check('no uncaught page errors or missing local resources',async()=>{assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);});

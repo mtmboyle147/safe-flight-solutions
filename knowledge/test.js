@@ -1,7 +1,7 @@
 /* Dependency-free data and analytical model checks. Run node knowledge/test.js. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),c={};c.window=c;vm.createContext(c);
-for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/applications-chapters","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos","knowledge/applications-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
+for(const f of ["engineering-academy/curriculum","engineering-academy/expansion","engineering-academy/context","engineering-academy/foundations","engineering-academy/grounding","engineering-academy/deep-dive","knowledge/curriculum","knowledge/chapters","knowledge/foundations-chapters","knowledge/geometry-chapters","knowledge/calculus-chapters","knowledge/applications-chapters","knowledge/expanded-maths","knowledge/expanded-physics","knowledge/model","knowledge/demos","knowledge/geometry-demos","knowledge/calculus-demos","knowledge/applications-demos","knowledge/expanded-demos"])vm.runInContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),c,{filename:f});
 const K=c.SFS_KNOWLEDGE;
 assert.equal(K.articles.length,c.EA_TOPICS.length+c.EA_DEEP_DIVES.length+c.SFS_CHAPTERS.length);
 assert.equal(K.byId.size,K.articles.length);
@@ -10,7 +10,7 @@ assert.equal(new Set(K.equations.map(e=>e.id)).size,K.equations.length);
 for(const a of K.articles){
  assert.ok(a.title&&a.body&&a.url);
  for(const id of [...a.prerequisites,...a.related]){assert.ok(K.byId.has(id),a.id+" missing "+id);assert.ok(K.related(id).some(x=>x.id===a.id),a.id+" non-reciprocal "+id);}
- if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave",...c.SFS_DEMOS.geometry.types,...c.SFS_DEMOS.calculus.types,...c.SFS_DEMOS.applications.types].includes(a.demo));}
+ if(a.sections){assert.ok(a.terms.length&&a.equations.length&&a.exercise.length===2);assert.ok(["eigen","well","modes","sets","fractions","composition","decay","binomial","quadratic","circle","wave",...c.SFS_DEMOS.geometry.types,...c.SFS_DEMOS.calculus.types,...c.SFS_DEMOS.applications.types,...c.SFS_DEMOS.expanded.types].includes(a.demo));}
  const route=a.url.split("#")[0].replace(/^\.\.\//,"");assert.ok(fs.existsSync(path.join(root,route.endsWith("/")?route+"index.html":route)),a.url);
 }
 for(const g of K.catalogue)for(const id of g.links)assert.ok(K.byId.has(id),g.title+": "+id);
@@ -101,4 +101,22 @@ for(const q of [.5,1,2]){const r=Math.cbrt(q),o=A.optimum(q,r);near(o.h,2*r);nea
 near(A.area(-1).signed,0);near(A.area(2).signed,4.5);near(A.area(3).signed,8/3);near(A.area(3).geometric,19/3);
 for(const L of [1,2,3])for(const k of [.5,1,1.5])for(const axis of [0,1]){const r=A.volume(axis,L,k,.5);near(r.V,(axis?2*k:k*k)*Math.PI*L**3/3);let total=0;for(let i=0;i<10000;i++){total+=A.volume(axis,L,k,(i+.5)/10000).area*r.height/10000;}assert.ok(Math.abs(total-r.V)<1e-6);}
 for(const b of [.5,2,3]){const low=A.length(b,2),high=A.length(b,40);assert.ok(low.error>high.error&&high.error>0);near(low.exact,high.exact);}
-console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations, reciprocal links, curriculum references, search, 39 analytical models and 36 complete Maths lessons.");
+const expandedGroups=K.catalogue.filter(g=>g.coverage),expandedIDs=expandedGroups.flatMap(g=>g.lessons).filter(id=>!["math:eigenvalues","phys:normal-modes","phys:energy-eigenstates"].includes(id));
+assert.equal(expandedGroups.length,25);assert.equal(expandedIDs.length,79);assert.equal(new Set(expandedIDs).size,79);
+for(const id of expandedIDs){const a=K.byId.get(id);assert.ok(a&&a.sections.length>=4&&a.terms.length>=3&&a.equations.length>=2&&a.exercises.length>=1,id);assert.ok(a.prerequisites.length&&a.related.length,id);assert.ok(K.search(a.title).articles.some(x=>x.id===id),id);assert.ok(K.equations.some(e=>e.entries.some(x=>x.article===id)),id);}
+assert.ok(K.catalogue.every(g=>g.lessons&&g.lessons.length));
+const E=F.expanded.definitions;assert.equal(F.expanded.types.length,62);let cases=0;
+for(const [id,d] of Object.entries(E)){
+ const defaults=Object.fromEntries(d.controls.map(c=>[c.id,c.v]));const samples=[defaults,Object.fromEntries(d.controls.map(c=>[c.id,c.min])),Object.fromEntries(d.controls.map(c=>[c.id,c.max]))];
+ for(const c of d.controls)for(const v of [c.min,c.max])samples.push({...defaults,[c.id]:v});
+ for(const p of samples){const m=d.calculate(p);assert.ok(m.text&&!/NaN|Infinity/.test(m.text),id);assert.ok(m.x&&m.y&&m.series.length,id);for(const series of m.series){assert.ok(series.name&&series.points.length,id);for(const v of series.points)if(v!==null)assert.ok(v.length===2&&v.every(Number.isFinite),id+" non-finite coordinate");}if(m.bounds)assert.ok(m.bounds.length===4&&m.bounds.every(Number.isFinite)&&m.bounds[0]<m.bounds[1]&&m.bounds[2]<m.bounds[3],id);cases++;}
+}
+assert.match(E["complex-plane"].calculate({a:3,b:4}).text,/Modulus = 5;/);assert.match(E.tensor.calculate({s1:10,s2:2,theta:45}).text,/σ′xx = 6 MPa; σ′yy = 6 MPa; σ′xy = -4 MPa; trace = 12 MPa/);
+for(const p of [0,.2,.5,.9,1]){const v=E.distributions.calculate({p}).series[0].points;near(v.reduce((a,x)=>a+x[1],0),1);near(v.reduce((a,x)=>a+x[0]*x[1],0),10*p);}
+for(const theta of [0,45,90,180])for(const phi of [0,90,180,360]){const v=E["quantum-state"].calculate({theta,phi}).series;for(const s of v)near(s.points.reduce((a,x)=>a+x[1],0),1);}
+near(E["quantum-state"].calculate({theta:90,phi:0}).series[1].points[0][1],1);near(E["quantum-state"].calculate({theta:90,phi:180}).series[1].points[0][1],0);
+const rootPoints=E.roots.calculate({n:4,r:16,theta:0}).series[1].points;for(const v of rootPoints)near(Math.hypot(...v),2);
+assert.match(E.orbit.calculate({e:0,theta:45}).text,/Radius = 1; speed = 1; specific energy = −0.5/);
+assert.match(E.quadrature.calculate({n:2}).text,/Simpson = 0.2083333; exact = 0.2/);
+assert.match(E.bayes.calculate({p:0}).text,/posterior given flag = 0%/);
+console.log("PASS: "+K.articles.length+" articles, "+K.library.length+" glossary terms, "+K.equations.length+" named equations; 29 curriculum groups, 79 new lessons, reciprocal links, search, 101 models ("+cases+" expanded model endpoint cases) and numerical regression.");

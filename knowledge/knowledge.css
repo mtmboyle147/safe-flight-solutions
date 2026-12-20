@@ -19,3 +19,7 @@
 .kb-module-nav{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:20px 0}
 .kb-module-nav div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
 .kb-module-nav a{max-width:100%;overflow-wrap:anywhere}
+
+.kb-module-fold{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:12px 0}
+.kb-module-fold summary{cursor:pointer;line-height:1.55}.kb-module-fold summary:hover{color:#a6d2ff}.kb-module-fold[open] summary{margin-bottom:10px}
+.kb-module-fold .kb-lesson-list{margin-bottom:4px}
