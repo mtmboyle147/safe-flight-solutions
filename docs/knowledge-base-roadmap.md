@@ -50,3 +50,12 @@ The static GitHub Pages site has five app pages and the Engineering Academy (20 
 
 ## Release gate
 Review the proposed branch and pilot lesson depth, then run both automated suites and browser acceptance tests at desktop, tablet and phone sizes. Do not merge or deploy before review.
+
+
+## Stage 4 — Acceptance and QA
+- Run `node engineering-academy/test.js`, `node knowledge/test.js` and `node knowledge/ui-test.js` for dependency-free checks. The UI smoke harness exercises rendering and event callbacks but is not a real browser or a layout test.
+- For real browser acceptance, install the pinned Playwright dependency (`npm install --no-save --package-lock=false playwright@1.62.1`), then `npx playwright install chromium` and `node knowledge/browser-test.js`. Linux runners may require `npx playwright install --with-deps chromium`.
+- The browser suite starts an isolated local server under a GitHub Pages-style project prefix. It verifies all four destinations, five legacy app landing pages, three interactive models and their reset controls, search/history, glossary, equation library, old Academy progress and extended lesson routes, missing-route recovery, and horizontal overflow at 320, 390, 768 and 1280 pixels.
+- The GitHub Actions acceptance workflow runs the local and browser suites on relevant pull requests and captures review screenshots. It has read-only repository permissions and does not deploy.
+- Visual and teaching-quality review is still required: inspect the portal and model screenshots and read the pilot chapters before marking the pull request ready to merge. The development branch must not publish the source university materials.
+- Review improvements: search history preserves a typed query after opening a result; live result counts are announced without reading every card; malformed glossary routes have a clear recovery link; keyboard jump links respect reduced motion; charts have visible legends and textual results; the infinite-well derivation explains positive energy explicitly.

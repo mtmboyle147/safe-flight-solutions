@@ -1,0 +1,136 @@
+/* Real-browser acceptance suite. Run after installing Playwright and its Chromium.
+   Starts a local HTTP server with a GitHub Pages-style project prefix.
+   Does not access external sites or production data. */
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),prefix='/safe-flight-solutions/';
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
+const server=http.createServer(async(req,res)=>{
+ try{
+  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  if(!pathname.startsWith(prefix)){res.writeHead(404).end();return;}
+  const relative=pathname.slice(prefix.length),file=path.resolve(root,relative+(relative===''||relative.endsWith('/')?'index.html':''));
+  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+  const data=await fs.readFile(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'}).end(data);
+ }catch{res.writeHead(404).end();}
+});
+(async()=>{
+ await new Promise((resolve,reject)=>server.listen(0,'127.0.0.1',resolve).once('error',reject));
+ const base='http://127.0.0.1:'+server.address().port+prefix;
+ const browser=await chromium.launch();
+ let passed=0;
+ const check=async(name,test)=>{await test();passed++;console.log('PASS '+name);};
+ const screenshots=process.env.SFS_SCREENSHOTS;
+ if(screenshots)await fs.mkdir(screenshots,{recursive:true});
+ try {
+  const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'}),errors=[],failed=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  page.on('response',resp=>{if(resp.url().startsWith(base)&&resp.status()>=400&&!resp.url().endsWith('favicon.ico'))failed.push(resp.status()+' '+resp.url())});
+  const visit=async(route,heading)=>{
+   await page.goto(base+route);await page.locator('h1').filter({hasText:heading}).waitFor({timeout:15000});
+  };
+  const heading=async(name)=>page.getByRole('heading',{name,level:1,exact:true}).waitFor();
+  const result=async()=>page.locator('#model-result').textContent();
+  const snapshot=async(name)=>{if(screenshots)await page.screenshot({path:path.join(screenshots,name+'.png')})};
+  const link=txt=>page.getByRole('link',{name:txt,exact:true});
+  await check('home and four navigation sections',async()=>{
+   await visit('','Practical apps');
+   for(const label of ['Apps','Engineering Academy','Physics','Maths'])assert.ok(await page.locator('header').getByRole('link',{name:label,exact:true}).count(),label);
+   await page.locator('header').getByRole('link',{name:'Apps',exact:true}).click();
+   await page.getByRole('heading',{name:'Our applications'}).waitFor();
+   await page.locator('header').getByRole('link',{name:'Maths',exact:true}).click();await heading('Maths');
+   await snapshot('desktop-maths');
+  });
+  await check('five pre-existing app landing routes',async()=>{
+   for(const [route,title] of [['mech-log/','Mech Log'],['vfrt/','VFRT'],['check/','Check'],['readspeed/','ReadSpeed'],['scran-plan/','Scran Plan']])await visit(route,title);
+  });
+  await check('eigenvalues chart, keyboard controls and reset',async()=>{
+   await visit('maths/','Maths');await link('Eigenvalues and eigenvectors').first().click();await heading('Eigenvalues and eigenvectors');
+   assert.match(await result(),/Eigenvector: scaling factor 3.000/);
+   await page.locator('#model-theta').press('Home');assert.match(await result(),/Not an eigenvector/);
+   await page.locator('#model-reset').click();assert.equal(await page.locator('#model-theta').inputValue(),'45');
+   assert.match(await result(),/Eigenvector: scaling factor 3.000/);
+   assert.ok(await page.locator('#model canvas').getAttribute('aria-label'));
+   await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('desktop-eigen-model');
+  });
+  await check('contextual term link and backlinks',async()=>{
+   assert.ok(await page.locator('.kb-term').count()>0);
+   await page.locator('.kb-term').first().click();
+   await page.getByRole('heading',{name:'Definitions in context'}).waitFor();
+   assert.ok(await link('Eigenvalues and eigenvectors').count());
+   await link('Eigenvalues and eigenvectors').first().click();await heading('Eigenvalues and eigenvectors');
+  });
+  await check('quantum state controls, nodes and energy ratio',async()=>{
+   await visit('physics/#article/energy-eigenstates','Energy eigenstates');
+   await page.locator('#model-n').press('ArrowRight');await page.locator('#model-n').press('ArrowRight');
+   assert.match(await result(),/internal nodes = 3/);assert.match(await result(),/16.000/);
+   await page.locator('#model-reset').click();assert.match(await result(),/internal nodes = 1/);
+  });
+  await check('coupled oscillators zero coupling and reset',async()=>{
+   await visit('physics/#article/normal-modes','Coupled oscillators');
+   await page.locator('#model-c').press('Home');assert.match(await result(),/ω₁ = 3.000 rad\/s; ω₂ = 3.000/);
+   await page.locator('#model-reset').click();assert.match(await result(),/ω₂ = 4.000/);
+  });
+  await check('live search, accessible status, blank and no results, query restored on Back',async()=>{
+   await visit('knowledge/#search','Search the knowledge base');
+   assert.match(await page.locator('#kb-results').textContent(),/Enter a topic/);
+   await page.locator('#kb-query').fill('eigenvalues');assert.match(await page.locator('#kb-status').textContent(),/\d+ matches/);
+   assert.ok(await page.locator('#kb-results').getByRole('link',{name:/Eigenvalues and eigenvectors/}).count());
+   await page.locator('#kb-results').getByRole('link',{name:/Eigenvalues and eigenvectors/}).first().click();
+   await heading('Eigenvalues and eigenvectors');await page.goBack();
+   await heading('Search the knowledge base');assert.equal(await page.locator('#kb-query').inputValue(),'eigenvalues');
+   await page.locator('#kb-query').fill('zzzz-impossible');assert.equal(await page.locator('#kb-status').textContent(),'0 matches');
+   await page.getByText('No matching results.',{exact:false}).waitFor();
+   await page.locator('#kb-query').fill('');assert.equal(await page.locator('#kb-status').textContent(),'');
+  });
+  await check('glossary filter and term deep link',async()=>{
+   await visit('knowledge/#glossary','Glossary');
+   await page.locator('#kb-filter').fill('eigenvector');assert.match(await page.locator('#kb-status').textContent(),/\d+ terms/);
+   await page.locator('#kb-results').getByRole('link',{name:/Eigenvector/}).first().click();
+   await page.getByRole('heading',{name:'Definitions in context'}).waitFor();
+   await page.reload();await page.getByRole('heading',{name:'Definitions in context'}).waitFor();
+   assert.equal(await page.locator('.kb-subnav a[aria-current=page]').textContent(),'Glossary');
+  });
+  await check('equation filtering, sort and source article links',async()=>{
+   await visit('knowledge/#equations','Equation library');
+   await page.locator('#kb-filter').fill('Schrödinger');assert.ok(await page.locator('.kb-equation').count());
+   await page.locator('#kb-sort').selectOption('name');assert.ok(await page.locator('.kb-equation').count());
+   const card=page.locator('.kb-equation').filter({hasText:'Time-independent Schrödinger equation'}).first();
+   await card.locator('summary').first().click();await card.getByRole('link',{name:/Energy eigenstates/}).click();await heading('Energy eigenstates and quantisation');
+  });
+  await check('legacy Academy progress persists across pages and reload',async()=>{
+   await visit('engineering-academy/index.html#topic/eigenvalues','Eigenvalues');
+   const mark=page.locator('#mark');await mark.click();assert.match(await mark.textContent(),/Completed/);
+   await page.reload();await mark.waitFor();assert.match(await mark.textContent(),/Completed/);
+   await visit('engineering-academy/index.html#progress','My progress');assert.match(await page.locator('#view').textContent(),/1\/106/);
+  });
+  await check('Academy reciprocal links and original extended chapters',async()=>{
+   await visit('engineering-academy/index.html#topic/eigenvalues','Eigenvalues');
+   await page.getByRole('heading',{name:'Explore the maths and physics behind this topic'}).waitFor();
+   await link('Eigenvalues and eigenvectors').click();await heading('Eigenvalues and eigenvectors');
+   await visit('engineering-academy/index.html#deep/partial-derivatives','Partial differentiation');
+   await visit('engineering-academy/index.html#deep/partial-differential-equations','Partial differential equations');
+   await visit('engineering-academy/index.html#labs','Interactive laboratories');
+   assert.equal(await page.locator('#view .subject-card').count(),31);
+  });
+  await check('not-found routes and malformed term links remain navigable',async()=>{
+   await visit('knowledge/#term/%E0%A4%A','Term not found');
+   await link('Return to glossary').click();await heading('Glossary');
+   await visit('maths/#article/not-a-chapter','Article not found');await link('Return to overview').click();await heading('Maths');
+  });
+  for(const width of [320,390,768,1280]){
+   await check('responsive layout at '+width+'px',async()=>{
+    await page.setViewportSize({width,height:844});
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues']]){
+     await visit(route,h);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
+    }
+    await visit('physics/#article/energy-eigenstates','Energy eigenstates');await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('quantum-'+width);
+   });
+  }
+  await check('no uncaught page errors or missing local resources',async()=>{assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);});
+  console.log('PASS '+passed+' browser acceptance groups.');
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;}).finally(()=>server.close());

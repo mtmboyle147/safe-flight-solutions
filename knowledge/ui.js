@@ -20,14 +20,14 @@
   const terms=a.terms.map(([n,d])=>{const t=K.library.find(t=>K.normal(t.name)===K.normal(n));return '<details><summary><a href="'+html(termURL(t))+'">'+html(n)+'</a></summary><p>'+html(d)+'</p></details>';}).join("");
   const equations=a.equations.map(([n,e,nt,m])=>'<div class="kb-equation"><h3>'+html(n)+'</h3><div class="kb-math">'+html(e)+'</div><p>'+html(nt)+'</p><p>'+html(m)+'</p></div>').join("");
   view.innerHTML='<a href="#">← '+html(a.section)+'</a><article class="kb-article"><div class="kb-intro"><span class="kb-meta">'+html(a.topic)+'</span><h1>'+html(a.title)+'</h1><p class="lead">'+html(a.description)+'</p></div><section class="kb-panel"><h2>Prerequisite reading</h2><ul>'+list(a.prerequisites.map(id=>K.byId.get(id)))+'</ul></section><nav aria-label="On this page" class="kb-toc"><h2>In this lesson</h2>'+a.sections.map(([t],i)=>'<button type="button" data-jump="section-'+i+'">'+html(t)+'</button>').join("")+'<button type="button" data-jump="demo">Interactive exploration</button></nav>'+a.sections.map(([t,paras],i)=>'<section id="section-'+i+'"><h2>'+html(t)+'</h2>'+paras.map(p=>'<p>'+prose(p)+'</p>').join("")+'</section>').join("")+'<section><h2>Key equations</h2>'+equations+'</section><section id="demo"><h2>Interactive exploration</h2><div id="model"></div></section><section><h2>Check your understanding</h2><details><summary>'+html(a.exercise[0])+'</summary><p>'+html(a.exercise[1])+'</p></details></section><section><h2>Glossary</h2>'+terms+'</section><section><h2>Related concepts and applications</h2>'+groupedLinks(K.related(a.id))+'</section></article>';
-  view.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:"smooth"})));
+  view.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})));
   window.SFS_DEMOS.mount(document.getElementById("model"),a.demo);
  }
- const filterForm=(placeholder)=>'<label for="kb-filter">Filter results</label><input id="kb-filter" type="search" placeholder="'+html(placeholder)+'" autocomplete="off"><div id="kb-results" aria-live="polite"></div>';
+ const filterForm=(placeholder)=>'<label for="kb-filter">Filter results</label><input id="kb-filter" type="search" placeholder="'+html(placeholder)+'" autocomplete="off"><p id="kb-status" class="kb-meta" role="status"></p><div id="kb-results"></div>';
  function glossary(){
   view.innerHTML='<div class="kb-intro"><h1>Glossary</h1><p class="lead">Definitions and article references, with distinct meanings retained in context.</p></div>'+filterForm("Find a term or definition");
   const input=document.getElementById("kb-filter"),results=document.getElementById("kb-results");
-  function draw(){const ts=K.library.filter(t=>K.matches(input.value,t.name+" "+t.definitions.map(d=>d.text).join(" ")));results.innerHTML='<p class="kb-meta">'+ts.length+' terms</p><div class="kb-grid">'+ts.map(t=>'<a class="kb-card" href="'+html(termURL(t))+'"><h3>'+html(t.name)+'</h3><p>'+html(t.definitions[0].text)+'</p><span class="kb-meta">'+t.articles.size+' linked articles</span></a>').join("")+'</div>'}
+  function draw(){const ts=K.library.filter(t=>K.matches(input.value,t.name+" "+t.definitions.map(d=>d.text).join(" ")));document.getElementById("kb-status").textContent=ts.length+" terms";results.innerHTML='<div class="kb-grid">'+ts.map(t=>'<a class="kb-card" href="'+html(termURL(t))+'"><h3>'+html(t.name)+'</h3><p>'+html(t.definitions[0].text)+'</p><span class="kb-meta">'+t.articles.size+' linked articles</span></a>').join("")+'</div>'}
   input.addEventListener("input",draw);draw();
  }
  function term(t){
@@ -39,31 +39,32 @@
   view.innerHTML='<div class="kb-intro"><h1>Equation library</h1><p class="lead">Find named equations, inspect their notation and limitations, and follow them to the full lessons.</p></div><label for="kb-sort">Group by</label><select id="kb-sort"><option value="topic">Topic</option><option value="name">Alphabetical</option></select>'+filterForm("Find an equation, symbol or topic");
   const input=document.getElementById("kb-filter"),sort=document.getElementById("kb-sort"),results=document.getElementById("kb-results");
   function draw(){const es=K.equations.filter(e=>K.matches(input.value,[e.name,e.expression,e.topic,...e.entries.map(x=>x.notation+" "+x.meaning)].join(" "))).sort((a,b)=>a[sort.value].localeCompare(b[sort.value])||a.name.localeCompare(b.name));
-   let last="";results.innerHTML='<p class="kb-meta">'+es.length+' equations</p>'+es.map(e=>{const key=sort.value==="topic"?e.topic:e.name[0].toUpperCase(),head=key===last?"":'<h2>'+html(key)+'</h2>';last=key;return head+equationCard(e)}).join("");
+   let last="";document.getElementById("kb-status").textContent=es.length+" equations";results.innerHTML=es.map(e=>{const key=sort.value==="topic"?e.topic:e.name[0].toUpperCase(),head=key===last?"":'<h2>'+html(key)+'</h2>';last=key;return head+equationCard(e)}).join("");
   }input.addEventListener("input",draw);sort.addEventListener("change",draw);draw();
  }
  function search(initial=""){
-  view.innerHTML='<div class="kb-intro"><h1>Search the knowledge base</h1><p class="lead">Search across maths, physics, the Engineering Academy, the glossary and equations.</p></div><form id="kb-search" role="search"><label for="kb-query">Search query</label><div class="kb-search-row"><input id="kb-query" type="search" placeholder="Try eigenvalues, heat equation or quantum" autocomplete="off"><button type="submit">Search</button></div></form><div id="kb-results" aria-live="polite"></div>';
+  view.innerHTML='<div class="kb-intro"><h1>Search the knowledge base</h1><p class="lead">Search across maths, physics, the Engineering Academy, the glossary and equations.</p></div><form id="kb-search" role="search"><label for="kb-query">Search query</label><div class="kb-search-row"><input id="kb-query" type="search" placeholder="Try eigenvalues, heat equation or quantum" autocomplete="off"><button type="submit">Search</button></div></form><p id="kb-status" class="kb-meta" role="status"></p><div id="kb-results"></div>';
   const input=document.getElementById("kb-query"),results=document.getElementById("kb-results");input.value=initial;
-  function draw(){const q=input.value.trim();if(!q){results.innerHTML='<p class="kb-muted">Enter a topic, term, equation or application.</p>';return;}
+  function draw(){const q=input.value.trim();if(!q){document.getElementById("kb-status").textContent="";results.innerHTML='<p class="kb-muted">Enter a topic, term, equation or application.</p>';return;}
    const r=K.search(q),n=Object.values(r).reduce((sum,x)=>sum+x.length,0);
-   results.innerHTML='<p class="kb-meta">'+n+' matches</p>'+(n===0?'<p>No matching results. Try a broader search.</p>':'')+
+   document.getElementById("kb-status").textContent=n+" matches";results.innerHTML=(n===0?'<p>No matching results. Try a broader search.</p>':'')+
     (r.articles.length?'<h2>Articles ('+r.articles.length+')</h2><div class="kb-grid">'+r.articles.map(articleCard).join("")+'</div>':'')+
     (r.terms.length?'<h2>Glossary ('+r.terms.length+')</h2><ul>'+r.terms.map(t=>'<li><a href="'+html(termURL(t))+'">'+html(t.name)+'</a> — '+html(t.definitions[0].text)+'</li>').join("")+'</ul>':'')+
     (r.equations.length?'<h2>Equations ('+r.equations.length+')</h2>'+r.equations.map(equationCard).join(""):'')+
     (r.curriculum.length?'<h2>Curriculum topics ('+r.curriculum.length+')</h2>'+r.curriculum.map(g=>'<div class="kb-panel"><h3><a href="../'+html(g.section)+'/">'+html(g.title)+'</a></h3><p>'+html(g.topics)+'</p></div>').join(""):'')+
     (r.apps.length?'<h2>Apps</h2><div class="kb-grid">'+r.apps.map(a=>'<a class="kb-card" href="'+url(a)+'"><h3>'+html(a.title)+'</h3><p>'+html(a.description)+'</p></a>').join("")+'</div>':'');
   }
-  input.addEventListener("input",draw);document.getElementById("kb-search").addEventListener("submit",e=>{e.preventDefault();location.hash="search/"+encodeURIComponent(input.value.trim());});draw();
+  input.addEventListener("input",()=>{history.replaceState(null,"","#search/"+encodeURIComponent(input.value.trim()));draw()});document.getElementById("kb-search").addEventListener("submit",e=>{e.preventDefault();location.hash="search/"+encodeURIComponent(input.value.trim());});draw();
  }
- function notFound(){view.innerHTML='<h1>Article not found</h1><p><a href="#">Return to overview</a></p>'}
+ function notFound(){view.innerHTML=section==="knowledge"?'<h1>Term not found</h1><p><a href="#glossary">Return to glossary</a></p>':'<h1>Article not found</h1><p><a href="#">Return to overview</a></p>'}
  function render(){
   const raw=location.hash.slice(1);const [page,...rest]=raw.split("/");const id=rest.join("/");
   if(page==="main"){view.focus();return;}
-  if(section==="knowledge"){if(page==="term")term(K.termById.get(id));else if(page==="equations")equations();else if(page==="glossary")glossary();else {let q="";try{q=decodeURIComponent(id)}catch{}search(q)}}
+  if(section==="knowledge"){if(page==="term"){let key=id;try{key=encodeURIComponent(K.normal(decodeURIComponent(id)))}catch{}term(K.termById.get(key));}else if(page==="equations")equations();else if(page==="glossary")glossary();else {let q="";try{q=decodeURIComponent(id)}catch{}search(q)}}
   else if(page==="article"){const a=K.byId.get((section==="maths"?"math:":"phys:")+id);if(a&&a.sections&&a.section.toLowerCase()===section)article(a);else notFound()}
   else if(!page) view.innerHTML=portal();else notFound();
-  document.title=(view.querySelector("h1")?.textContent||"Knowledge base")+" | Safe Flight Solutions";window.scrollTo(0,0);view.focus({preventScroll:true});
+  document.querySelectorAll(".kb-subnav a").forEach(a=>{const target=a.getAttribute("href").split("#")[1];if(section==="knowledge"&&(target===(page==="term"?"glossary":page||"search")||(target==="search"&&!["glossary","equations","term"].includes(page))))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.title=(view.querySelector("h1")?.textContent||"Knowledge base")+" | Safe Flight Solutions";window.scrollTo({top:0,behavior:"instant"});view.focus({preventScroll:true});
  }
  window.addEventListener("hashchange",render);render();
 })();
