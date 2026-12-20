@@ -265,7 +265,7 @@ const server=http.createServer(async(req,res)=>{
     await visit('physics/#article/energy-eigenstates','Energy eigenstates');await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('quantum-'+width);
     await visit('maths/#article/functions',foundations[2][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('foundations-functions-'+width);
     await visit('maths/#article/planes-3d',geometry[7][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('geometry-plane-'+width);
-    await visit('maths/#article/integration-substitution',calculus[6][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('calculus-substitution-'+width);
+    await visit('maths/#article/integration-substitution',calculus[6][1]);await page.locator('#demo').scrollIntoViewIfNeeded();if(width<=390)assert.equal(await page.locator('#model canvas').getAttribute('height'),'850');await snapshot('calculus-substitution-'+width);
     await visit('maths/#article/definite-integration',calculus[5][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('calculus-riemann-'+width);
    });
   }

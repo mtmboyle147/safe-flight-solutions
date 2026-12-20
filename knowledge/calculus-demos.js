@@ -30,7 +30,7 @@
   "calc-improper":{intro:"Integrate x^(−p) from 1 to a finite cutoff B. Increasing B never reaches infinity. Compare the finite area with the analytical infinite limit or divergence; p=1 is the logarithmic threshold. For p>1 the omitted tail is shown numerically, not as a finite plot.",legend:[[blue,"x^(−p)"],[mint,"Finite integral"]],controls:[["p","Decay exponent p",.5,2.5,.25,2],["b","Finite cutoff B",2,40,2,10]]}
  };
  function mount(el,type){
-  const def=definitions[type],W=900,H=500;
+  const def=definitions[type];let W=900,H=500,compact=false;
   el.innerHTML='<div class="kb-demo"><p>'+def.intro+'</p><div class="kb-legend">'+def.legend.map(([col,txt])=>'<span><i aria-hidden="true" style="--legend-colour:'+col+'"></i>'+txt+'</span>').join("")+'</div><canvas width="'+W+'" height="'+H+'" role="img"></canvas><div class="kb-demo-controls">'+def.controls.map(([id,label,min,max,step,v])=>'<label for="model-'+id+'">'+label+' <output id="out-'+id+'">'+v+'</output><input id="model-'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>').join("")+'</div><p id="model-result" role="status"></p><button id="model-reset" type="button">Reset model</button></div>';
   const canvas=el.querySelector("canvas"),ctx=canvas.getContext("2d"),result=el.querySelector("#model-result");
   const values=()=>Object.fromEntries(def.controls.map(([id])=>[id,Number(el.querySelector("#model-"+id).value)]));
@@ -52,6 +52,9 @@
    return {to,clip,curve,shade};
   }
   function draw(){
+   compact=canvas.clientWidth<520;W=compact?560:900;
+   H=compact?(type==="calc-substitution"?850:type==="calc-product"?530:440):500;
+   if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;
    const p=values();for(const id in p)el.querySelector("#out-"+id).value=String(p[id]);
    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);let text="";
    if(type==="calc-limit"){
@@ -66,10 +69,10 @@
     point(g.to(p.x,q.a),mint);point(g.to(p.x+p.h,q.b),gold);
     text="Secant slope = "+fmt(q.slope)+"; tangent derivative = "+fmt(q.derivative)+"; absolute slope error = "+fmt(q.error)+". Reducing h approaches the instantaneous rate.";
    }else if(type==="calc-product"){
-    const q=product(p.h),scale=110,l=130,b=425,w=2*scale,h=2*scale,dx=q.width*scale,dy=q.height*scale;
+    const q=product(p.h),scale=110,l=compact?90:130,b=compact?365:425,w=2*scale,h=2*scale,dx=q.width*scale,dy=q.height*scale;
     box(l,b-h,w,h,blue+"50",blue);box(l+w,b-h,dx,h,gold+"75",gold);box(l,b-h-dy,w,dy,mint+"75",mint);box(l+w,b-h-dy,dx,dy,violet+"75",violet);
     label("Original 4",[l+46,b-100],blue,27);label("2",[l+w/2,b+34]);label("2",[l-35,b-h/2]);label("h",[l+w+dx/2-8,b+34]);label("h/2",[l-70,b-h-dy/2+8]);
-    label("Width strip: "+fmt(q.right),[525,94],gold);label("Height strip: "+fmt(q.top),[525,150],mint);label("Corner: "+fmt(q.corner),[525,206],violet);
+    if(compact){label("Width strip: "+fmt(q.right),[90,430],gold);label("Height strip: "+fmt(q.top),[90,463],mint);label("Corner: "+fmt(q.corner),[90,496],violet);}else{label("Width strip: "+fmt(q.right),[525,94],gold);label("Height strip: "+fmt(q.top),[525,150],mint);label("Corner: "+fmt(q.corner),[525,206],violet);}
     text="Area change = "+fmt(q.change)+"; finite rate ΔA/h = "+fmt(q.quotient)+"; exact derivative at h = 0 is 3. Mixed corner contribution per h = "+fmt(q.corner/p.h)+".";
    }else if(type==="calc-exp"){
     const q=exponential(p.k,p.x),maximum=Math.max(2,Math.ceil(Math.exp(Math.abs(p.k)*2))),g=graph(-2,2,-maximum*.15,maximum*1.12,undefined,"x","y",4,4);
@@ -87,12 +90,12 @@
     g.curve(f,blue,0,p.b);
     text="Midpoint sum = "+fmt(q.sum)+" m; exact displacement = "+fmt(q.exact)+" m; absolute error = "+fmt(q.error)+" m. Distance travelled = "+fmt(q.distance)+" m.";
    }else if(type==="calc-substitution"){
-    const q=substitution(p.b),f=x=>2*x/(1+x*x),g1=graph(0,3,0,1.2,[62,62,325,340],"x","f(x)",3,3),g2=graph(1,10,0,1.2,[535,62,305,340],"u","1/u",3,3);
-    label("Original variable",[62,30],blue,25);label("Transformed variable",[535,30],mint,25);
+    const q=substitution(p.b),f=x=>2*x/(1+x*x),g1=graph(0,3,0,1.2,compact?[73,62,450,295]:[62,62,325,340],"x","f(x)",3,3),g2=graph(1,10,0,1.2,compact?[73,465,450,295]:[535,62,305,340],"u","1/u",3,3);
+    label("Original variable",compact?[73,30]:[62,30],blue,25);label("Transformed variable",compact?[73,433]:[535,30],mint,25);
     g1.shade(f,0,p.b,blue+"55");g1.curve(f,blue,0,p.b);g2.shade(u=>1/u,1,q.upper,mint+"55");g2.curve(u=>1/u,mint,1,q.upper);
     text="x bounds: 0 to "+fmt(p.b)+"; u bounds: 1 to "+fmt(q.upper)+". Original area = "+fmt(q.original)+"; transformed area = "+fmt(q.transformed)+". Equal by change of variable.";
    }else if(type==="calc-parts"){
-    const q=parts(p.b),l=80,width=740,max=q.boundary,scale=width/max;
+    const q=parts(p.b),l=64,width=W-128,max=q.boundary,scale=width/max;
     label("Boundary product",[l,66],blue,27);box(l,84,width,76,blue+"80",blue);label(fmt(q.boundary),[l+14,134],"#fff",28);
     label("Integral + remainder",[l,222],muted,27);box(l,240,q.integral*scale,76,mint+"85",mint);box(l+q.integral*scale,240,q.remainder*scale,76,gold+"85",gold);
     label(fmt(q.integral),[l+12,290],"#fff",24);label(fmt(q.remainder),[l+q.integral*scale+12,290],"#fff",24);
@@ -112,6 +115,7 @@
   }
   el.querySelectorAll("input").forEach(i=>i.addEventListener("input",draw));
   el.querySelector("#model-reset").addEventListener("click",()=>{for(const [id,,,,,v] of def.controls)el.querySelector("#model-"+id).value=v;draw()});draw();
+  if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>{if(!canvas.isConnected){observer.disconnect();return;}if((canvas.clientWidth<520)!==compact)draw();});observer.observe(canvas);}
  }
  const base=window.SFS_DEMOS;
  window.SFS_DEMOS={...base,mount:(el,type)=>Object.hasOwn(definitions,type)?mount(el,type):base.mount(el,type),calculus:{limit,secant,product,exponential,anti,riemann,substitution,parts,partial,improper,types:Object.keys(definitions)}};
