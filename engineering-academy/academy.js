@@ -161,6 +161,14 @@
     document.querySelectorAll('[data-nav]').forEach(a=>{let active=a.dataset.nav===(selected?'subjects':page==='deep'?'deep-dives':page);a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     document.querySelectorAll('[data-subject]').forEach(a=>{let active=a.dataset.subject===selected;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     if(page==='home')home();else if(page==='subjects')catalogue();else if(page==='labs')labs();else if(page==='deep-dives')deepCatalogue();else if(page==='deep'&&deepById.has(id))deepLesson(deepById.get(id));else if(page==='pathway')pathwayPage();else if(page==='progress')progress();else if(page==='subject'&&bySubject.has(id))subject(bySubject.get(id));else if(page==='topic'&&byId.has(id))topic(byId.get(id));else view.innerHTML=intro('Lesson not found','This address does not match an available topic.')+'<a class="primary-button" href="#subjects">Browse all subjects →</a>';
+    // Reciprocal links from the canonical Academy lesson to new academic chapters.
+    const reference=page==='topic'?'eng:'+id:page==='deep'?'deep:'+id:null;
+    const foundations=reference?(window.SFS_CHAPTERS||[]).filter(c=>c.related.includes(reference)||c.prerequisites.includes(reference)):[];
+    if(foundations.length){
+      const section=document.createElement('section');section.className='panel';
+      section.innerHTML='<h2>Explore the maths and physics behind this topic</h2><ul>'+foundations.map(c=>'<li><a href="../'+esc(c.section.toLowerCase())+'/#article/'+esc(c.id.split(':')[1])+'">'+esc(c.title)+'</a> · '+esc(c.section)+'</li>').join('')+'</ul>';
+      view.append(section);
+    }
     updateProgress();window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});
   }
   window.addEventListener('hashchange',render);render();

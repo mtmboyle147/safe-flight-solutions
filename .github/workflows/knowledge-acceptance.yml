@@ -1,0 +1,42 @@
+name: Knowledge base acceptance
+on:
+  pull_request:
+    paths:
+      - "**/*.html"
+      - "**/*.css"
+      - "knowledge/**"
+      - "engineering-academy/**"
+      - ".github/workflows/knowledge-acceptance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Academy mathematical regression
+        run: node engineering-academy/test.js
+      - name: Shared index and analytical model checks
+        run: node knowledge/test.js
+      - name: UI route and event-handler smoke checks
+        run: node knowledge/ui-test.js
+      - name: Install browser test dependency
+        run: npm install --no-save --package-lock=false playwright@1.62.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser acceptance
+        run: node knowledge/browser-test.js
+        env:
+          SFS_SCREENSHOTS: acceptance-screenshots
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: knowledge-base-review-screenshots
+          path: acceptance-screenshots/
+          if-no-files-found: ignore
