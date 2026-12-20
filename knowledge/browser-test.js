@@ -304,7 +304,7 @@ const server=http.createServer(async(req,res)=>{
    await visit('engineering-academy/index.html#labs','Interactive laboratories');
    assert.equal(await page.locator('#view .subject-card').count(),31);
   });
-  for(const [subject] of engineeringData.window.EA_CATALOG){
+  for(const {id:subject} of engineeringData.window.EA_CATALOG){
    await check('Academy interpretation: '+subject,async()=>{
     for(const t of academyTopics.filter(t=>t.subject===subject)){
      await visit('engineering-academy/index.html#topic/'+t.id,t.title);
