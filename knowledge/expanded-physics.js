@@ -62,25 +62,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Kinematics",
     [
-     "Position r(t) locates a body relative to an origin. Velocity v=dr/dt and acceleration a=dv/dt are vectors. Speed is |v|, not velocity component. For constant acceleration, v=v₀+at and r=r₀+v₀t+½at². Differentiating checks both. Relative velocity is the difference of velocities when using Galilean inertial frames at speeds far below c."
+     "The position vector r(t) records the location of the moving body relative to a chosen origin at time t. Velocity v=dr/dt and acceleration a=dv/dt are vectors. Speed is |v|, not velocity component. For constant acceleration, v=v₀+at and r=r₀+v₀t+½at². Differentiating checks both. Relative velocity is the difference of velocities when using Galilean inertial frames at speeds far below c."
     ]
    ],
    [
     "Dynamics",
     [
-     "Newton's second law d p/dt=ΣF, p=mv for fixed mass and nonrelativistic speeds. In an inertial frame a net force changes momentum. Draw all external forces and distinguish interactions: action–reaction forces act on different bodies. In a rotating frame inertial terms such as Coriolis arise from changing coordinates, not new contact forces."
+     "Now connect the measured acceleration to its cause using Newton's second law d p/dt=ΣF, with momentum p=mv for fixed mass at nonrelativistic speeds. In an inertial frame a net force changes momentum. Draw all external forces and distinguish interactions: action–reaction forces act on different bodies. In a rotating frame inertial terms such as Coriolis arise from changing coordinates, not new contact forces."
     ]
    ],
    [
     "Worked projectile",
     [
-     "Ignoring drag, a ball launched at speed u at angle θ has x=u cosθ t, y=u sinθ t−gt²/2. For same-level landing and positive vertical component, flight time 2u sinθ/g, range u² sin2θ/g. Gravity changes vertical velocity, not horizontal velocity. At apex acceleration remains −g even though v_y=0."
+     "Resolve the launch velocity into horizontal and vertical parts: neglecting drag, x=u cosθ t and y=u sinθ t−gt²/2 relative to the launch point. For same-level landing and positive vertical component, flight time 2u sinθ/g, range u² sin2θ/g. Gravity changes vertical velocity, not horizontal velocity. At apex acceleration remains −g even though v_y=0."
     ]
    ],
    [
     "Why models differ",
     [
-     "Constraints can supply forces normal to permitted motion. Friction may oppose relative sliding or prevent it up to a static limit. Real aerospace trajectories involve changing gravity, aerodynamic and propulsion forces; constant-g range is only a teaching idealisation. Use conservation equations and consistent frames, not memorised SUVAT regardless of assumptions."
+     "The free-flight examples do not include constraints; a surface or joint can exert forces normal to the permitted direction of motion. Friction may oppose relative sliding or prevent it up to a static limit. Real aerospace trajectories involve changing gravity, aerodynamic and propulsion forces; constant-g range is only a teaching idealisation. Use conservation equations and consistent frames, not memorised SUVAT regardless of assumptions."
     ]
    ]
   ],
@@ -157,25 +157,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Work and kinetic energy",
     [
-     "Work W=∫F·dr is scalar, positive if force assists motion along path. Dot Newton's law with v: F·v=m v·dv/dt=d(½mv²)/dt for constant mass. Integrate to obtain W_net=ΔK. Power is rate P=F·v."
+     "For a changing force and direction of travel, add all the infinitesimal dot products along the path to obtain scalar work W=∫F·dr. Dot Newton's law with v: F·v=m v·dv/dt=d(½mv²)/dt for constant mass. Integrate to obtain W_net=ΔK. Power is rate P=F·v."
     ]
    ],
    [
     "Conservative forces",
     [
-     "A force F=−∇U converts potential to kinetic; work equals −ΔU independently of path. For spring F=−kx, U=½kx². If only conservative forces act, total mechanical K+U constant. Friction converts mechanical energy into internal energy; total energy conservation still applies to closed system."
+     "For a conservative force, F=−∇U expresses the direction toward decreasing potential energy U, so work is −ΔU independent of the path. For spring F=−kx, U=½kx². If only conservative forces act, total mechanical K+U constant. Friction converts mechanical energy into internal energy; total energy conservation still applies to closed system."
     ]
    ],
    [
     "Momentum and impulse",
     [
-     "Impulse J=∫F dt=Δp. For isolated systems internal pairs cancel, total momentum conserved. Centre of mass R=Σmᵢrᵢ/M moves as M R̈=Σ external F. In perfectly inelastic collision objects stick; momentum conserved, kinetic energy usually decreases. Elastic collisions conserve both momentum and kinetic energy."
+     "Instead of summing force through distance, sum it through time: impulse J=∫F dt=Δp measures the change in momentum. For isolated systems internal pairs cancel, total momentum conserved. Centre of mass R=Σmᵢrᵢ/M moves as M R̈=Σ external F. In perfectly inelastic collision objects stick; momentum conserved, kinetic energy usually decreases. Elastic collisions conserve both momentum and kinetic energy."
     ]
    ],
    [
     "Example and meaning",
     [
-     "Two equal masses, one at speed u and other stationary, stick: common speed u/2. Initial K=½mu², final K=½(2m)(u/2)²=mu²/4, half as much. Lost kinetic energy becomes deformation, heat or sound. Energy conservation does not imply kinetic energy conservation; choose system boundary."
+     "Apply momentum conservation to the sticking example quantitatively: two equal masses, one initially at speed u and one stationary, move together at u/2. Initial K=½mu², final K=½(2m)(u/2)²=mu²/4, half as much. Lost kinetic energy becomes deformation, heat or sound. Energy conservation does not imply kinetic energy conservation; choose system boundary."
     ]
    ]
   ],
@@ -253,25 +253,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Angular quantities",
     [
-     "For rigid rotation about a fixed axis, v=ω×r. Angular acceleration α=dω/dt, torque τ=r×F. About fixed inertial origin, angular momentum L=Σr×p and net external torque dL/dt. Translation of centre of mass and rotation about centre may be separated for a rigid body."
+     "The outer point of the rotating body moves faster because linear velocity about a fixed axis is v=ω×r, where r is its displacement from the axis and ω points along the rotation axis. Angular acceleration α=dω/dt, torque τ=r×F. About fixed inertial origin, angular momentum L=Σr×p and net external torque dL/dt. Translation of centre of mass and rotation about centre may be separated for a rigid body."
     ]
    ],
    [
     "Inertia",
     [
-     "Moment of inertia about a fixed axis I=∫r_perp² dm weights distant mass more heavily. For a solid uniform disk I=½MR², thin hoop MR². Fixed-axis kinetic energy K=½Iω². In three dimensions inertia tensor I maps angular velocity to angular momentum L=Iω, and L need not be parallel to ω."
+     "Quantify how mass distribution changes rotational response using moment of inertia I=∫r_perp² dm, summing each mass element weighted by squared perpendicular distance from the axis. For a solid uniform disk I=½MR², thin hoop MR². Fixed-axis kinetic energy K=½Iω². In three dimensions inertia tensor I maps angular velocity to angular momentum L=Iω, and L need not be parallel to ω."
     ]
    ],
    [
     "Gyroscopic motion",
     [
-     "An external torque perpendicular to L changes its direction to first order rather than its magnitude. For a rapidly spinning symmetric rotor under small steady torque, approximate precession magnitude Ω≈τ/L. Exact rigid-body Euler equations include changing body-frame components and nutation. MEMS and spinning rotors use different sensing physics; gyroscopic equations describe ideal angular dynamics."
+     "The torque changes angular momentum according to dL/dt=τ; a torque perpendicular to L changes its direction rather than magnitude to first order. For a rapidly spinning symmetric rotor under small steady torque, approximate precession magnitude Ω≈τ/L. Exact rigid-body Euler equations include changing body-frame components and nutation. MEMS and spinning rotors use different sensing physics; gyroscopic equations describe ideal angular dynamics."
     ]
    ],
    [
     "Applications",
     [
-     "A skater pulling mass inward lowers I; with negligible torque, L constant so ω increases, requiring internal work. Aircraft rigid-body dynamics involves coupled roll, pitch and yaw inertia. A balance of angular momentum is distinct from force equilibrium; check origin, axes, constraints and reference frame."
+     "The effect of radius can also be understood using a skater: pulling mass inward lowers I, so with negligible external torque ω increases and internal work is required. Aircraft rigid-body dynamics involves coupled roll, pitch and yaw inertia. A balance of angular momentum is distinct from force equilibrium; check origin, axes, constraints and reference frame."
     ]
    ]
   ],
@@ -348,25 +348,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Inverse-square law",
     [
-     "For point masses or spherically symmetric external fields F=−GMm r̂/r², potential U=−GMm/r referenced to zero at infinity. Central force produces zero torque about centre, so angular momentum conserved and motion planar. Specific angular momentum h=r²θ̇ leads to constant areal velocity h/2, Kepler's second law."
+     "Write the inward inverse-square force as F=−GMm r̂/r² for two point masses or the exterior field of a spherically symmetric body; U=−GMm/r takes zero potential energy at infinity. Central force produces zero torque about centre, so angular momentum conserved and motion planar. Specific angular momentum h=r²θ̇ leads to constant areal velocity h/2, Kepler's second law."
     ]
    ],
    [
     "Circular orbit",
     [
-     "For circular radius r, gravitational acceleration supplies v²/r=GM/r², so v=√(GM/r), period 2π√(r³/GM). Specific energy ε=v²/2−GM/r=−GM/(2r). An orbiting spacecraft is in free fall, not beyond gravity."
+     "In the free-falling circular orbit, gravity is the required centripetal acceleration: v²/r=GM/r², giving v=√(GM/r) and period 2π√(r³/GM). Specific energy ε=v²/2−GM/r=−GM/(2r). An orbiting spacecraft is in free fall, not beyond gravity."
     ]
    ],
    [
     "Conic orbits",
     [
-     "Under ideal inverse-square gravity, bound noncollision orbits are ellipses, with semi-major axis a and energy −GM/(2a). Vis-viva v²=GM(2/r−1/a). Parabolic escape ε=0, hyperbolic ε>0; escape speed from r is √(2GM/r) without further propulsion and with negligible other effects."
+     "The total specific energy used in the circular example generalises to a bound noncollision ellipse: ε=−GM/(2a), where a is its semi-major axis in the test-particle model. Vis-viva v²=GM(2/r−1/a). Parabolic escape ε=0, hyperbolic ε>0; escape speed from r is √(2GM/r) without further propulsion and with negligible other effects."
     ]
    ],
    [
     "Limits",
     [
-     "Perturbations from atmosphere, nonspherical gravity, other masses, thrust and relativistic corrections alter ideal trajectories. Two-body equations use reduced mass or relative coordinate with gravitational parameter G(M+m); test-particle approximation assumes m≪M. Orbit energy and inclination are different aspects of motion."
+     "The conic geometry is exact only for ideal two-body gravity; atmospheric drag, nonspherical gravity, other masses, thrust and relativistic effects can change it. Two-body equations use reduced mass or relative coordinate with gravitational parameter G(M+m); test-particle approximation assumes m≪M. Orbit energy and inclination are different aspects of motion."
     ]
    ]
   ],
@@ -442,25 +442,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Generalised coordinates",
     [
-     "Choose independent coordinates q that specify configuration; these may be angles rather than positions. L=T−V for conservative systems under usual conditions. Stationary action δ∫L dt=0 gives d/dt(∂L/∂q̇ᵢ)−∂L/∂qᵢ=0. Ideal holonomic constraints can be built into coordinates."
+     "Choose the smallest independent set of coordinates qᵢ needed to specify the configuration, so a pendulum needs an angle rather than two independent Cartesian positions. L=T−V for conservative systems under usual conditions. Stationary action δ∫L dt=0 gives d/dt(∂L/∂q̇ᵢ)−∂L/∂qᵢ=0. Ideal holonomic constraints can be built into coordinates."
     ]
    ],
    [
     "Pendulum example",
     [
-     "For point mass m on length l, T=½ml²θ̇² and V=mgl(1−cosθ). Lagrange gives ml²θ̈+mgl sinθ=0. For small θ in radians sinθ≈θ and ω=√(g/l). This exposes physical geometry and approximation without explicitly solving string tension."
+     "For that pendulum of length l and point mass m, the angular motion gives T=½ml²θ̇² and height change gives V=mgl(1−cosθ). Lagrange gives ml²θ̈+mgl sinθ=0. For small θ in radians sinθ≈θ and ω=√(g/l). This exposes physical geometry and approximation without explicitly solving string tension."
     ]
    ],
    [
     "Hamiltonian evolution",
     [
-     "Define canonical momentum pᵢ=∂L/∂q̇ᵢ and H=Σpᵢq̇ᵢ−L if Legendre transform regular. Then q̇ᵢ=∂H/∂pᵢ, ṗᵢ=−∂H/∂qᵢ. For harmonic oscillator H=p²/(2m)+½kx². Energy contours in phase space are ellipses; Hamiltonian time evolution preserves phase-space volume under usual conditions."
+     "Rather than describe the state by positions and their rates, Hamiltonian mechanics uses coordinates qᵢ and canonical momenta pᵢ=∂L/∂q̇ᵢ; define H=Σpᵢq̇ᵢ−L when this change of variables is regular. Then q̇ᵢ=∂H/∂pᵢ, ṗᵢ=−∂H/∂qᵢ. For harmonic oscillator H=p²/(2m)+½kx². Energy contours in phase space are ellipses; Hamiltonian time evolution preserves phase-space volume under usual conditions."
     ]
    ],
    [
     "Symmetries and extensions",
     [
-     "If L independent of a coordinate, canonical momentum conserved. Time-independent L gives conserved H, although H is not always simple mechanical energy in every coordinate system. Poisson bracket {f,g}=Σ(∂q f∂p g−∂p f∂q g); df/dt={f,H}+∂f/∂t. Quantum commutators reflect related algebraic structure. Dissipation and nonholonomic constraints need extensions."
+     "The coordinate-based description also exposes conservation laws: if L is independent of a coordinate, the corresponding canonical momentum is conserved. Time-independent L gives conserved H, although H is not always simple mechanical energy in every coordinate system. Poisson bracket {f,g}=Σ(∂q f∂p g−∂p f∂q g); df/dt={f,H}+∂f/∂t. Quantum commutators reflect related algebraic structure. Dissipation and nonholonomic constraints need extensions."
     ]
    ]
   ],
@@ -537,25 +537,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Harmonic motion",
     [
-     "Near a stable equilibrium with potential U≈U₀+½kx², restoring force −kx. Then x″+ω₀²x=0, ω₀=√(k/m). Solution A cos(ω₀t+φ) continually exchanges kinetic and potential energy. Frequency depends on mass and stiffness, not small amplitude in the linear model."
+     "A smooth potential near a stable equilibrium with positive curvature has leading quadratic form U≈U₀+½kx², giving restoring force −kx. Then x″+ω₀²x=0, ω₀=√(k/m). Solution A cos(ω₀t+φ) continually exchanges kinetic and potential energy. Frequency depends on mass and stiffness, not small amplitude in the linear model."
     ]
    ],
    [
     "Damping",
     [
-     "Add viscous force −c ẋ. For ζ<1, motion decays with envelope e^(−ζω₀t) at ω_d=ω₀√(1−ζ²); critical and overdamped cases have no sinusoidal homogeneous motion. Quality factor Q≈1/(2ζ) for lightly damped oscillator, describing sharpness of resonance and slow energy loss."
+     "Represent energy loss by a viscous resisting force −c ẋ, proportional to and opposing velocity for c≥0. For ζ<1, motion decays with envelope e^(−ζω₀t) at ω_d=ω₀√(1−ζ²); critical and overdamped cases have no sinusoidal homogeneous motion. Quality factor Q≈1/(2ζ) for lightly damped oscillator, describing sharpness of resonance and slow energy loss."
     ]
    ],
    [
     "Driven response",
     [
-     "Under harmonic force F₀cosωt, steady amplitude X=F₀/√[(k−mω²)²+c²ω²], phase lag atan2(cω,k−mω²). At low frequencies quasi-static stiffness dominates; high frequencies inertia dominates. At ω₀ the phase lag is π/2 for c>0. Displacement amplitude peak is at ω₀√(1−2ζ²) when ζ<1/√2, not always exactly ω₀."
+     "Once the decaying transient has disappeared in a damped linear model driven by F₀cosωt, force balance gives steady amplitude X=F₀/√[(k−mω²)²+c²ω²] and phase lag atan2(cω,k−mω²). At low frequencies quasi-static stiffness dominates; high frequencies inertia dominates. At ω₀ the phase lag is π/2 for c>0. Displacement amplitude peak is at ω₀√(1−2ζ²) when ζ<1/√2, not always exactly ω₀."
     ]
    ],
    [
     "Applications",
     [
-     "Vibration isolation, structural resonance, microphone diaphragms and RLC circuits share analogous equations. Under strong forcing, real stiffness/damping can be nonlinear and multiple modes participate. Mode shapes, forcing location and damping determine actual response; natural frequency alone does not establish safety or allowable operation."
+     "The same balance between storage, loss and forcing appears in vibration isolation, structural resonance, diaphragms and electrical RLC circuits. Under strong forcing, real stiffness/damping can be nonlinear and multiple modes participate. Mode shapes, forcing location and damping determine actual response; natural frequency alone does not establish safety or allowable operation."
     ]
    ]
   ],
@@ -636,25 +636,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Travelling wave",
     [
-     "u(x,t)=A cos(kx−ωt+φ), k=2π/λ, ω=2πf. Fixed phase satisfies kx−ωt=constant, so phase speed ω/k. A point on a string moves transversely while phase travels along string. Energy can propagate without net transport of material in small linear waves."
+     "Represent the progressive disturbance as u(x,t)=A cos(kx−ωt+φ), with spatial rate of phase k=2π/λ and temporal rate ω=2πf. Fixed phase satisfies kx−ωt=constant, so phase speed ω/k. A point on a string moves transversely while phase travels along string. Energy can propagate without net transport of material in small linear waves."
     ]
    ],
    [
     "Wave equation and dispersion",
     [
-     "For u_tt=c²uₓₓ, substitution gives ω²=c²k², nondispersive positive frequency branch ω=c|k|. Other media have nonlinear ω(k). Group velocity dω/dk describes slowly varying wave-packet envelope in weakly dissipative media; it is not always identical to phase or information velocity."
+     "The travelling-wave description becomes a prediction when substituted into the wave equation u_tt=c²uₓₓ: it gives ω²=c²k² and positive-frequency branch ω=c|k|, with constant speed c for positive k (nondispersive). Other media have nonlinear ω(k). Group velocity dω/dk describes slowly varying wave-packet envelope in weakly dissipative media; it is not always identical to phase or information velocity."
     ]
    ],
    [
     "Superposition and standing waves",
     [
-     "Add two opposite travelling waves A cos(kx−ωt)+A cos(kx+ωt)=2A cos kx cosωt. Nodes stay at zero, antinodes oscillate. Fixed ends on length L require sin(nπx/L), wavelength 2L/n. Interference depends on coherent relative phase rather than independent addition of intensities in overlapping coherent fields."
+     "The stationary pattern results from adding equal counter-propagating waves: A cos(kx−ωt)+A cos(kx+ωt)=2A cos kx cosωt. Nodes stay at zero, antinodes oscillate. Fixed ends on length L require sin(nπx/L), wavelength 2L/n. Interference depends on coherent relative phase rather than independent addition of intensities in overlapping coherent fields."
     ]
    ],
    [
     "Implications",
     [
-     "Fourier modes describe acoustic signals, guided waves and electromagnetic propagation. Reflection and transmission depend on impedance and boundary conditions. Attenuation, dispersion and nonlinear waves require extensions. A standing-wave node is a displacement node, not automatically zero energy density for all forms of energy."
+     "Because general linear disturbances can be assembled from frequency components, Fourier modes help describe sound, guided waves and electromagnetic propagation. Reflection and transmission depend on impedance and boundary conditions. Attenuation, dispersion and nonlinear waves require extensions. A standing-wave node is a displacement node, not automatically zero energy density for all forms of energy."
     ]
    ]
   ],
@@ -730,25 +730,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Linear sound",
     [
-     "Small disturbances in a compressible medium cause pressure and density changes. Linear mass and momentum conservation with p′=c²ρ′ yield wave equation. In ideal gas with adiabatic perturbations c=√(γp/ρ)=√(γRT). c depends on temperature and gas composition, not amplitude under linear assumptions."
+     "Describe the small alternating compressions by changes in pressure p′ and density ρ′ in an otherwise uniform compressible medium. Linear mass and momentum conservation with p′=c²ρ′ yield wave equation. In ideal gas with adiabatic perturbations c=√(γp/ρ)=√(γRT). c depends on temperature and gas composition, not amplitude under linear assumptions."
     ]
    ],
    [
     "Impedance and power",
     [
-     "For a plane progressive wave, acoustic impedance Z=p′/u′=ρc. Average intensity I=p_rms²/Z for lossless plane wave; pressure amplitude doubling multiplies intensity by four. Sound pressure level L_p=20 log₁₀(p_rms/p_ref), common air reference 20 μPa; do not confuse intensity and pressure ratios."
+     "The pressure and particle speed in a lossless progressive plane wave are connected by acoustic impedance Z=p′/u′=ρc. Average intensity I=p_rms²/Z for lossless plane wave; pressure amplitude doubling multiplies intensity by four. Sound pressure level L_p=20 log₁₀(p_rms/p_ref), common air reference 20 μPa; do not confuse intensity and pressure ratios."
     ]
    ],
    [
     "Boundary and Doppler",
     [
-     "At planar interface normal incidence between lossless fluids, pressure reflection coefficient (Z₂−Z₁)/(Z₂+Z₁). Impedance mismatch can reflect even without wall. For stationary listener and source approaching at speed v_s<c through stationary medium, f′=f c/(c−v_s); moving observer gives numerator adjustment. Relativistic light uses different formula."
+     "At normal incidence on a flat boundary between lossless fluids, the reflected-to-incident pressure amplitude is (Z₂−Z₁)/(Z₂+Z₁); this compares the impedances on the two sides. Impedance mismatch can reflect even without wall. For stationary listener and source approaching at speed v_s<c through stationary medium, f′=f c/(c−v_s); moving observer gives numerator adjustment. Relativistic light uses different formula."
     ]
    ],
    [
     "Applications",
     [
-     "Duct resonances, noise transmission and ultrasonic sensing depend on geometry, medium, frequency and boundary impedance. Point-source spherical spreading gives intensity ∝1/r² only in free far field without absorption/reflection. Decibel addition for independent sources uses powers, not ordinary arithmetic sums of levels."
+     "Use the preceding speed, impedance and reflection ideas when interpreting duct resonance, sound insulation or ultrasonic signals, while accounting for their geometry and boundaries. Point-source spherical spreading gives intensity ∝1/r² only in free far field without absorption/reflection. Decibel addition for independent sources uses powers, not ordinary arithmetic sums of levels."
     ]
    ]
   ],
@@ -825,25 +825,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Pressure",
     [
-     "Pressure is isotropic normal stress magnitude in static simple fluid. With z upward and uniform gravity, dp/dz=−ρg. For constant density p at depth h is p_surface+ρgh. Absolute pressure includes ambient; gauge pressure is measured relative to reference."
+     "At a point in a static simple fluid, pressure has the same normal compressive magnitude in every plane. With z upward and uniform gravity, dp/dz=−ρg. For constant density p at depth h is p_surface+ρgh. Absolute pressure includes ambient; gauge pressure is measured relative to reference."
     ]
    ],
    [
     "Buoyancy",
     [
-     "Pressure increases with depth, giving greater upward force on lower surfaces. Integrate pressure traction −p n over body surface; divergence theorem gives upward ρg displaced volume for constant fluid density. Floating equilibrium requires weight equals buoyant force, with rotational stability needing centre-of-buoyancy geometry."
+     "The depth-dependent pressure just calculated is the reason the underside of an immersed body receives more upward force than the top receives downward force. Integrate pressure traction −p n over body surface; divergence theorem gives upward ρg displaced volume for constant fluid density. Floating equilibrium requires weight equals buoyant force, with rotational stability needing centre-of-buoyancy geometry."
     ]
    ],
    [
     "Continuity",
     [
-     "Mass conservation in fixed region gives time rate of mass + outward mass flux zero. Local ∂ρ/∂t+∇·(ρu)=0. Incompressible constant density gives ∇·u=0. Steady one-dimensional duct has ρAV constant; at equal density speed increases as area decreases."
+     "When the fluid moves, the amount of mass in a fixed region changes only through boundary transport: rate of mass inside plus net outward mass flux is zero. Local ∂ρ/∂t+∇·(ρu)=0. Incompressible constant density gives ∇·u=0. Steady one-dimensional duct has ρAV constant; at equal density speed increases as area decreases."
     ]
    ],
    [
     "Measurements and limits",
     [
-     "Hydrostatic equation assumes negligible acceleration; compressible atmospheres require variable density and state relation. For ideal gas at constant temperature, p(z)=p₀e^(−gz/(RT)), with R specific gas constant. Real flow profiles and unsteadiness require integral rather than uniform-section approximations."
+     "The hydrostatic pressure relation assumes a fluid at rest relative to the frame used; compressible atmospheres also require a density-state relation. For ideal gas at constant temperature, p(z)=p₀e^(−gz/(RT)), with R specific gas constant. Real flow profiles and unsteadiness require integral rather than uniform-section approximations."
     ]
    ]
   ],
@@ -933,25 +933,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Material acceleration",
     [
-     "A fluid particle's acceleration is Du/Dt=∂u/∂t+(u·∇)u. Even steady spatially varying velocity causes convective acceleration. Inviscid momentum equation ρ Du/Dt=−∇p+ρg. Integrating along streamline in steady incompressible inviscid flow with conservative gravity gives p+½ρu²+ρgz=constant."
+     "To follow a particular moving fluid particle, combine time changes at a fixed point and changes along its trajectory: Du/Dt=∂u/∂t+(u·∇)u. Even steady spatially varying velocity causes convective acceleration. Inviscid momentum equation ρ Du/Dt=−∇p+ρg. Integrating along streamline in steady incompressible inviscid flow with conservative gravity gives p+½ρu²+ρgz=constant."
     ]
    ],
    [
     "Viscous flow",
     [
-     "For incompressible Newtonian constant-viscosity fluid, ρDu/Dt=−∇p+μ∇²u+ρg. μ has Pa·s units. Viscous shear transmits momentum; no-slip walls in conventional continuum flows create velocity gradients. Fully developed laminar circular pipe flow yields parabolic profile and pressure loss proportional to μQ/R⁴."
+     "Add momentum transfer by viscosity to the inviscid force balance: for an incompressible Newtonian fluid with constant viscosity, ρDu/Dt=−∇p+μ∇²u+ρg. The dynamic viscosity μ has units Pa·s. Viscous shear transmits momentum; no-slip walls in conventional continuum flows create velocity gradients. Fully developed laminar circular pipe flow yields parabolic profile and pressure loss proportional to μQ/R⁴."
     ]
    ],
    [
     "Dimensionless reasoning",
     [
-     "Re=ρUL/μ compares inertia with viscosity; small Re supports viscous-dominated flow, large Re may involve turbulence depending on geometry and disturbances. Ma=U/c compares flow speed with sound speed; compressibility becomes important as Ma rises or density varies strongly. Vorticity ∇×u measures local rotation; not identical to streamline curvature."
+     "Compare the size of the inertia and viscosity terms using their dimensionless ratio Re=ρUL/μ, built from characteristic speed U, length L, density ρ and viscosity μ. Ma=U/c compares flow speed with sound speed; compressibility becomes important as Ma rises or density varies strongly. Vorticity ∇×u measures local rotation; not identical to streamline curvature."
     ]
    ],
    [
     "Modelling",
     [
-     "Turbulence is irregular multi-scale motion where averaging introduces Reynolds stresses needing closure. Bernoulli cannot ignore pumps, losses, strong compressibility or unsteady terms; use full balance equations or validated models. CFD solves discretised continuum equations; mesh, boundary conditions, turbulence model and verification matter."
+     "At sufficiently complex turbulent motion, averaging the variable velocity introduces additional momentum transport terms called Reynolds stresses, which need a closure model. Bernoulli cannot ignore pumps, losses, strong compressibility or unsteady terms; use full balance equations or validated models. CFD solves discretised continuum equations; mesh, boundary conditions, turbulence model and verification matter."
     ]
    ]
   ],
@@ -1039,25 +1039,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "State and first law",
     [
-     "Temperature measures thermal equilibrium, pressure and volume describe mechanical state. Internal energy U is state function. With heat Q into and work W by closed system, ΔU=Q−W. Heat/work are path transfers, not contained substances. For compressible simple system reversible p dV work; irreversible external pressure generally differs from system pressure."
+     "The state of a simple system is described by variables such as temperature, pressure and volume; internal energy U is determined by its thermodynamic state. Internal energy U is state function. With heat Q into and work W by closed system, ΔU=Q−W. Heat/work are path transfers, not contained substances. For compressible simple system reversible p dV work; irreversible external pressure generally differs from system pressure."
     ]
    ],
    [
     "Ideal gas and processes",
     [
-     "pV=nRT. For ideal gas U depends only on T, dU=nC_V dT for molar C_V. At constant V heat changes internal energy; isothermal reversible ideal gas expansion W=nRT ln(V₂/V₁); reversible adiabatic pV^γ=constant for constant heat capacities. Enthalpy H=U+pV is useful for flow energy bookkeeping."
+     "To connect the variables of an ideal gas use pV=nRT, with n amount in moles and R the molar gas constant. For ideal gas U depends only on T, dU=nC_V dT for molar C_V. At constant V heat changes internal energy; isothermal reversible ideal gas expansion W=nRT ln(V₂/V₁); reversible adiabatic pV^γ=constant for constant heat capacities. Enthalpy H=U+pV is useful for flow energy bookkeeping."
     ]
    ],
    [
     "Entropy and second law",
     [
-     "For reversible transfer dS=δQ_rev/T. For isolated system ΔS≥0; entropy production arises from irreversible gradients, friction and mixing. Carnot engine between T_h,T_c has maximum efficiency 1−T_c/T_h (absolute Kelvin). No cyclic heat engine converts heat from single reservoir entirely to work."
+     "The first law counts energy transfers, but does not decide their natural direction; reversible heat transfers define entropy change by dS=δQ_rev/T. For isolated system ΔS≥0; entropy production arises from irreversible gradients, friction and mixing. Carnot engine between T_h,T_c has maximum efficiency 1−T_c/T_h (absolute Kelvin). No cyclic heat engine converts heat from single reservoir entirely to work."
     ]
    ],
    [
     "Potentials and equilibrium",
     [
-     "For simple fixed-composition system dU=T dS−p dV. Helmholtz F=U−TS, dF=−S dT−p dV; Gibbs G=U+pV−TS, dG=−S dT+V dp. At fixed T,V or T,p respectively equilibrium minimises corresponding potential under stated constraints. Maxwell relations follow equality of mixed partials. Engineering cycle models need actual losses and property data."
+     "Combining the first law and reversible entropy relation for a simple fixed-composition system gives dU=T dS−p dV. Helmholtz F=U−TS, dF=−S dT−p dV; Gibbs G=U+pV−TS, dG=−S dT+V dp. At fixed T,V or T,p respectively equilibrium minimises corresponding potential under stated constraints. Maxwell relations follow equality of mixed partials. Engineering cycle models need actual losses and property data."
     ]
    ]
   ],
@@ -1150,25 +1150,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Microstates and entropy",
     [
-     "A macrostate specifies coarse variables, a microstate full compatible microscopic coordinates or quantum state. Microcanonical ensemble equal weights accessible states for specified energy, volume, particle number. S=k_B ln Ω for equally probable Ω states; general Gibbs entropy −k_BΣpᵢln pᵢ. Large multiplicity can dominate despite modest individual probability."
+     "The macroscopic description specifies a few variables, while each compatible individual detailed configuration or quantum state is a microstate. Microcanonical ensemble equal weights accessible states for specified energy, volume, particle number. S=k_B ln Ω for equally probable Ω states; general Gibbs entropy −k_BΣpᵢln pᵢ. Large multiplicity can dominate despite modest individual probability."
     ]
    ],
    [
     "Canonical ensemble",
     [
-     "For small subsystem exchanging heat with large reservoir at T, reservoir multiplicity gives pᵢ∝e^(−Eᵢ/(k_BT)). Normalisation Z=Σe^(−βEᵢ), β=1/(k_BT). Mean energy −∂ ln Z/∂β; F=−k_BT ln Z. Two levels 0,ε have excited probability 1/(1+e^(βε)), tends to 1/2 at high T."
+     "When a subsystem can exchange heat with a much larger reservoir at T, counting the reservoir's accessible states yields the weight pᵢ∝e^(−Eᵢ/(k_BT)). Normalisation Z=Σe^(−βEᵢ), β=1/(k_BT). Mean energy −∂ ln Z/∂β; F=−k_BT ln Z. Two levels 0,ε have excited probability 1/(1+e^(βε)), tends to 1/2 at high T."
     ]
    ],
    [
     "Equilibrium and fluctuations",
     [
-     "Energy variance ∂² ln Z/∂β² relates to heat capacity C_V=Var(E)/(k_BT²) in canonical ensemble. In grand canonical ensemble particle number may vary with chemical potential μ, weight exp[−β(E−μN)]. Ensembles have different constraints; thermodynamic equivalence requires appropriate large-system conditions."
+     "The sum of Boltzmann weights Z determines more than the average energy: the energy variance is ∂² ln Z/∂β², related to constant-volume heat capacity by C_V=Var(E)/(k_BT²) for a canonical system. In grand canonical ensemble particle number may vary with chemical potential μ, weight exp[−β(E−μN)]. Ensembles have different constraints; thermodynamic equivalence requires appropriate large-system conditions."
     ]
    ],
    [
     "Quantum statistics",
     [
-     "Fermi–Dirac mean occupation 1/(e^(β(ε−μ))+1) for ideal fermion states, at most one per state (Pauli). Bose–Einstein occupation 1/(e^(β(ε−μ))−1) for ideal boson states, appropriate domain μ below lowest energy in conventional nonsingular case. Dilute limit approaches Maxwell–Boltzmann. Statistics explain electronic heat capacity, photon radiation and degeneracy pressure."
+     "For identical quantum particles, how many can occupy one single-particle state depends on the type: ideal fermion mean occupation is 1/(e^(β(ε−μ))+1), never greater than one for each state. Bose–Einstein occupation 1/(e^(β(ε−μ))−1) for ideal boson states, appropriate domain μ below lowest energy in conventional nonsingular case. Dilute limit approaches Maxwell–Boltzmann. Statistics explain electronic heat capacity, photon radiation and degeneracy pressure."
     ]
    ]
   ],
@@ -1251,25 +1251,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Kinetic theory",
     [
-     "For dilute ideal gas of isotropic moving particles, momentum transfer gives p=(1/3)ρ⟨v²⟩. Classical equipartition gives mean translational energy 3k_BT/2 per particle, so v_rms=√(3k_BT/m). Internal rotational/vibrational degrees contribute when thermally accessible; quantum freeze-out invalidates naive equipartition."
+     "Count the momentum transferred by moving molecules striking a surface; for a dilute ideal gas with isotropic particle motion this gives p=(1/3)ρ⟨v²⟩. Classical equipartition gives mean translational energy 3k_BT/2 per particle, so v_rms=√(3k_BT/m). Internal rotational/vibrational degrees contribute when thermally accessible; quantum freeze-out invalidates naive equipartition."
     ]
    ],
    [
     "Transport",
     [
-     "Molecules carry energy and momentum between neighbouring regions. Fourier heat flux q=−k∇T, Fick particle flux j=−D∇n; both respond down gradients in simple isotropic linear models. Combining flux with conservation yields diffusion equations. Mean free path relative to length scale determines validity of continuum assumptions."
+     "The collisions that transmit pressure also exchange energy and momentum between neighbouring regions, producing transport. Fourier heat flux q=−k∇T, Fick particle flux j=−D∇n; both respond down gradients in simple isotropic linear models. Combining flux with conservation yields diffusion equations. Mean free path relative to length scale determines validity of continuum assumptions."
     ]
    ],
    [
     "Conduction and radiation",
     [
-     "Steady slab thermal resistance R_th=L/(kA) for one-dimensional constant k. Heat rate ΔT/R_th. Blackbody emitted power per area σ_SB T⁴, net exchange with large surroundings εσ_SB(T⁴−T_env⁴) under gray diffuse simplified assumptions. Radiation needs no material medium; convection transports heat through bulk fluid motion and diffusion."
+     "For a steady slab with area A, thickness L and constant conductivity k, the flux law gives its thermal resistance R_th=L/(kA) under one-dimensional conduction. Heat rate ΔT/R_th. Blackbody emitted power per area σ_SB T⁴, net exchange with large surroundings εσ_SB(T⁴−T_env⁴) under gray diffuse simplified assumptions. Radiation needs no material medium; convection transports heat through bulk fluid motion and diffusion."
     ]
    ],
    [
     "Limitations",
     [
-     "Thermal conductivity, heat capacity and density depend on temperature and phase. Anisotropic material uses tensor conductivity; nonlinear radiation and temperature-dependent properties break superposition. Microscopic transport models motivate equations, but practical predictions require measured properties and boundary conditions."
+     "The simple transport laws use constant coefficients, but conductivity, heat capacity and density can vary with temperature and phase. Anisotropic material uses tensor conductivity; nonlinear radiation and temperature-dependent properties break superposition. Microscopic transport models motivate equations, but practical predictions require measured properties and boundary conditions."
     ]
    ]
   ],
@@ -1352,25 +1352,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Charge and field",
     [
-     "Electric field E=F/q for a sufficiently small test charge, units N/C or V/m. A point charge Q in vacuum gives E=(Q/(4πε₀r²))r̂. Linear superposition adds vector fields. Force on negative charge is opposite field; field is property of sources and geometry, not of chosen test charge."
+     "Quantify the force per positive test charge using E=F/q, in newtons per coulomb or volts per metre, with an ideal test charge small enough not to disturb the sources. A point charge Q in vacuum gives E=(Q/(4πε₀r²))r̂. Linear superposition adds vector fields. Force on negative charge is opposite field; field is property of sources and geometry, not of chosen test charge."
     ]
    ],
    [
     "Potential",
     [
-     "In electrostatics ∇×E=0 and E=−∇V in suitable domain. Voltage difference V_B−V_A=−∫_A^B E·dr, potential energy qV. For point charge reference infinity gives V=Q/(4πε₀r). Electric field can be zero at point where potential nonzero; only differences affect electrostatic work."
+     "The potential map represents energy per unit charge; for a static electric field ∇×E=0 and E=−∇V in an appropriate domain. Voltage difference V_B−V_A=−∫_A^B E·dr, potential energy qV. For point charge reference infinity gives V=Q/(4πε₀r). Electric field can be zero at point where potential nonzero; only differences affect electrostatic work."
     ]
    ],
    [
     "Gauss's law and symmetry",
     [
-     "Outward flux ∮E·n dA=Q_enc/ε₀. Spherical symmetry makes E uniform normal on Gaussian sphere, giving inverse square. Infinite uniform sheet ideal gives magnitude σ/(2ε₀) on each side. Gauss's law always holds, but cannot simply divide flux by area for asymmetric fields."
+     "Rather than calculate each field contribution separately, enclose charge with an imaginary closed surface and integrate the outward component: ∮E·n dA=Q_enc/ε₀. Spherical symmetry makes E uniform normal on Gaussian sphere, giving inverse square. Infinite uniform sheet ideal gives magnitude σ/(2ε₀) on each side. Gauss's law always holds, but cannot simply divide flux by area for asymmetric fields."
     ]
    ],
    [
     "Capacitance and materials",
     [
-     "For ideal parallel plates C=εA/d, charge Q=CV, stored energy U=½CV². Derive energy by integrating charge transfer voltage q/C from 0 to Q. Dielectric polarisation changes permittivity and field; real breakdown, fringing and geometry require additional data. Capacitance is a relation between conductors, not substance held within capacitor."
+     "Apply the connection between field, potential and stored charge to ideal large parallel plates: C=εA/d, Q=CV and stored energy U=½CV² when edge effects are negligible. Derive energy by integrating charge transfer voltage q/C from 0 to Q. Dielectric polarisation changes permittivity and field; real breakdown, fringing and geometry require additional data. Capacitance is a relation between conductors, not substance held within capacitor."
     ]
    ]
   ],
@@ -1457,25 +1457,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Current and networks",
     [
-     "Current I=dQ/dt is signed charge passage rate. For ohmic resistor V=IR, power VI=I²R when passive sign convention used. Kirchhoff current law balances charge at an ideal node; voltage law balances potential differences around loop in lumped circuit without unmodelled changing linked flux. Series resistances add, parallel conductances add."
+     "Turn the charge-flow picture into a signed rate I=dQ/dt through a chosen cross-section. For ohmic resistor V=IR, power VI=I²R when passive sign convention used. Kirchhoff current law balances charge at an ideal node; voltage law balances potential differences around loop in lumped circuit without unmodelled changing linked flux. Series resistances add, parallel conductances add."
     ]
    ],
    [
     "Time-dependent elements",
     [
-     "Ideal capacitor I=C dV/dt; ideal inductor V=L dI/dt. RC charging from step V_s gives V_C=V_s(1−e^(−t/RC)) for initially uncharged capacitor. Inductor opposes abrupt current change; energy ½LI², capacitor energy ½CV². R dissipates energy."
+     "The capacitor stores electric energy, and its current measures change in plate charge: I=C dV/dt for fixed C; an ideal inductor instead has V=L dI/dt for fixed L. RC charging from step V_s gives V_C=V_s(1−e^(−t/RC)) for initially uncharged capacitor. Inductor opposes abrupt current change; energy ½LI², capacitor energy ½CV². R dissipates energy."
     ]
    ],
    [
     "Sinusoidal steady state",
     [
-     "Use e^(iωt), complex impedances Z_R=R,Z_L=iωL,Z_C=1/(iωC). Series Z=R+i(ωL−1/(ωC)); I=V/Z. At ω₀=1/√LC reactances cancel, current magnitude peaks for ideal constant R>0. Capacitive current leads voltage; inductive current lags."
+     "Apply the rotating complex amplitude from Maths to sinusoidal steady-state circuits: with convention e^(iωt), Z_R=R, Z_L=iωL and Z_C=1/(iωC). Series Z=R+i(ωL−1/(ωC)); I=V/Z. At ω₀=1/√LC reactances cancel, current magnitude peaks for ideal constant R>0. Capacitive current leads voltage; inductive current lags."
     ]
    ],
    [
     "Power and assumptions",
     [
-     "With RMS phasors complex power S=VI*, real P=VI cosφ using magnitudes and phase difference φ. Reactive power corresponds to periodic exchange, not net energy dissipation. Lumped circuits assume dimensions small compared with wavelength, and linear ideal elements; real capacitors/inductors have parasitics, heating and limits."
+     "When both voltage and current use RMS phasors, their relative phase controls average power: complex power S=VI*, with real P=|V||I|cosφ, where φ is voltage phase minus current phase. Reactive power corresponds to periodic exchange, not net energy dissipation. Lumped circuits assume dimensions small compared with wavelength, and linear ideal elements; real capacitors/inductors have parasitics, heating and limits."
     ]
    ]
   ],
@@ -1559,25 +1559,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Lorentz force",
     [
-     "For charge q moving at v in E,B, F=q(E+v×B). Magnetic part is perpendicular to v so does no instantaneous work on point charge. In uniform B with v perpendicular, circular radius mv/(|q|B) nonrelativistically; angular frequency |q|B/m. Parallel velocity adds helical motion."
+     "Combine the two field contributions to the force on moving charge q as F=q(E+v×B), called the Lorentz force. Magnetic part is perpendicular to v so does no instantaneous work on point charge. In uniform B with v perpendicular, circular radius mv/(|q|B) nonrelativistically; angular frequency |q|B/m. Parallel velocity adds helical motion."
     ]
    ],
    [
     "Currents produce fields",
     [
-     "Steady current elements contribute via Biot–Savart dB=μ₀I dl×r̂/(4πr²). For infinitely long straight wire, cylindrical symmetry and Ampère law ∮B·dl=μ₀I give B=μ₀I/(2πr). Magnetic flux lines have no ordinary beginning or end: ∇·B=0."
+     "A moving charge can contribute to an electric current, whose steady magnetic field is obtained by adding Biot–Savart contributions dB=μ₀I dl×r̂/(4πr²). For infinitely long straight wire, cylindrical symmetry and Ampère law ∮B·dl=μ₀I give B=μ₀I/(2πr). Magnetic flux lines have no ordinary beginning or end: ∇·B=0."
     ]
    ],
    [
     "Induction",
     [
-     "Faraday law emf=−dΦ_B/dt for an appropriate loop including motion contribution. Lenz minus sign expresses induced effect opposing flux change, consistent with energy balance. For uniform B through N-turn rotating coil area A, linkage N B A cosωt; emf=N B Aω sinωt. Moving conductors and time-varying magnetic fields can both contribute."
+     "Use a chosen oriented loop to define magnetic flux Φ_B; when that linked flux changes, emf=−dΦ_B/dt for a single suitable loop, accounting also for loop motion. Lenz minus sign expresses induced effect opposing flux change, consistent with energy balance. For uniform B through N-turn rotating coil area A, linkage N B A cosωt; emf=N B Aω sinωt. Moving conductors and time-varying magnetic fields can both contribute."
     ]
    ],
    [
     "Inductance and physical use",
     [
-     "Flux linkage λ=L I for linear fixed geometry, induced emf −L dI/dt in source convention, passive voltage drop +L dI/dt. Mutual inductance relates current in one loop to flux linkage in another. Motors convert electromagnetic force to mechanical work via currents and source power; magnetic force alone on point charge does not supply energy."
+     "Link the induced effect back to current: for a linear fixed geometry the flux linkage λ=L I, giving induced emf −L dI/dt or passive voltage drop +L dI/dt. Mutual inductance relates current in one loop to flux linkage in another. Motors convert electromagnetic force to mechanical work via currents and source power; magnetic force alone on point charge does not supply energy."
     ]
    ]
   ],
@@ -1661,25 +1661,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Four local laws",
     [
-     "In SI vacuum with charge density ρ and current J, divergence E=ρ/ε₀, divergence B=0, curl E=−∂B/∂t, curl B=μ₀J+μ₀ε₀∂E/∂t. Gauss laws constrain source/flux; curl laws govern induction and magnetic circulation. Integral forms follow divergence and Stokes theorems."
+     "Express the four field relationships locally in SI vacuum using divergence and curl: ∇·E=ρ/ε₀, ∇·B=0, ∇×E=−∂B/∂t and ∇×B=μ₀J+μ₀ε₀∂E/∂t, with charge density ρ and current density J. Gauss laws constrain source/flux; curl laws govern induction and magnetic circulation. Integral forms follow divergence and Stokes theorems."
     ]
    ],
    [
     "Why displacement current matters",
     [
-     "Take divergence of Ampère–Maxwell: 0=μ₀∇·J+μ₀ε₀∂(∇·E)/∂t. Substitute Gauss law to get ∂ρ/∂t+∇·J=0, charge conservation. Without electric-field time derivative, changing charge distributions would violate consistency. Displacement current term is not conduction charge flowing through empty gap."
+     "To check that the magnetic circulation equation conserves charge, take its divergence: 0=μ₀∇·J+μ₀ε₀∂(∇·E)/∂t, since the divergence of a curl is zero. Substitute Gauss law to get ∂ρ/∂t+∇·J=0, charge conservation. Without electric-field time derivative, changing charge distributions would violate consistency. Displacement current term is not conduction charge flowing through empty gap."
     ]
    ],
    [
     "Source-free wave",
     [
-     "In vacuum ρ=J=0; curl Faraday and use curl curl E=grad div E−∇²E. This yields ∇²E=μ₀ε₀∂²E/∂t² and wave speed c=1/√(μ₀ε₀). Plane wave E,B are transverse, orthogonal with B magnitude E/c and propagation E×B. Light is electromagnetic radiation."
+     "When no charge or current is present, set ρ=J=0 and take the curl of Faraday’s law. Use the identity ∇×(∇×E)=∇(∇·E)−∇²E and substitute the magnetic curl equation. This yields ∇²E=μ₀ε₀∂²E/∂t² and wave speed c=1/√(μ₀ε₀). Plane wave E,B are transverse, orthogonal with B magnitude E/c and propagation E×B. Light is electromagnetic radiation."
     ]
    ],
    [
     "Energy and materials",
     [
-     "Field energy density u=(ε₀E²+B²/μ₀)/2; Poynting S=E×B/μ₀ gives energy flux. Poynting theorem ∂u/∂t+∇·S=−J·E expresses transfer to matter. Material response uses constitutive relations such as D=εE and B=μH for simple linear media, and boundaries constrain tangential and normal fields. Real dispersive media cannot always use constants."
+     "For the wave just derived, the fields carry energy density u=(ε₀E²+B²/μ₀)/2, and Poynting vector S=E×B/μ₀ measures the direction and rate of energy passage per unit area. Poynting theorem ∂u/∂t+∇·S=−J·E expresses transfer to matter. Material response uses constitutive relations such as D=εE and B=μH for simple linear media, and boundaries constrain tangential and normal fields. Real dispersive media cannot always use constants."
     ]
    ]
   ],
@@ -1755,25 +1755,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Rays and refraction",
     [
-     "Rays approximate local propagation in media varying slowly compared with wavelength. Reflection angle equals incidence measured from normal. At stationary interface frequency remains constant, but wavelength changes with speed c/n. Phase matching along boundary gives n₁ sinθ₁=n₂ sinθ₂."
+     "Treat the wave's local direction as a ray when wavelengths are small relative to changes in the medium and geometry. Reflection angle equals incidence measured from normal. At stationary interface frequency remains constant, but wavelength changes with speed c/n. Phase matching along boundary gives n₁ sinθ₁=n₂ sinθ₂."
     ]
    ],
    [
     "Total internal reflection",
     [
-     "If n₁>n₂, refracted angle cannot exceed 90° in ray model. Critical angle sinθ_c=n₂/n₁; beyond it lossless planar interface reflects all propagating power (evanescent field beyond boundary). Optical fibres guide through suitable index contrast and geometry."
+     "When light passes toward a lower refractive index n₂<n₁, Snell's equation can demand a sine greater than one at large incidence angles, so no propagating refracted ray exists. Critical angle sinθ_c=n₂/n₁; beyond it lossless planar interface reflects all propagating power (evanescent field beyond boundary). Optical fibres guide through suitable index contrast and geometry."
     ]
    ],
    [
     "Thin lens",
     [
-     "For paraxial converging lens f>0, real object distance s>0, image distance s′ positive for real image on other side. 1/f=1/s+1/s′, magnification m=−s′/s. If s=2f then s′=2f,m=−1. If 0<s<f, s′<0, virtual upright magnified image. At s=f, ideal output collimated, no finite image."
+     "Use the refraction geometry for a thin paraxial converging lens with f>0, real object distance s>0 and positive image distance s′ for a real image on the other side. The relationship is 1/f=1/s+1/s′, and signed magnification is m=−s′/s. If s=2f then s′=2f,m=−1. If 0<s<f, s′<0, virtual upright magnified image. At s=f, ideal output collimated, no finite image."
     ]
    ],
    [
     "Limits and instruments",
     [
-     "Aberrations occur because real rays may not obey paraxial approximation and refractive index varies with wavelength. Aperture limits resolution through diffraction; more magnification does not always improve detail. Cameras, telescopes and microscopes combine lenses and aperture stops; specify sign convention and imaging medium."
+     "Real optical geometry departs from the ideal ray model when angles are not small or the refractive index changes with wavelength, producing aberrations. Aperture limits resolution through diffraction; more magnification does not always improve detail. Cameras, telescopes and microscopes combine lenses and aperture stops; specify sign convention and imaging medium."
     ]
    ]
   ],
@@ -1850,25 +1850,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Amplitudes before intensities",
     [
-     "For two monochromatic fields of same polarisation, complex amplitudes E₁,E₂ add. Squared magnitude gives I=I₁+I₂+2√(I₁I₂)cosΔφ for fixed relative phase. Equal amplitudes can cancel locally; energy redistributed into constructive regions. Incoherent relative phase averages cross term to zero."
+     "Using the complex wave-amplitude notation from Maths, sum E₁ and E₂ first for coherent monochromatic fields of the same polarisation, rather than adding intensities. Squared magnitude gives I=I₁+I₂+2√(I₁I₂)cosΔφ for fixed relative phase. Equal amplitudes can cancel locally; energy redistributed into constructive regions. Incoherent relative phase averages cross term to zero."
     ]
    ],
    [
     "Path difference",
     [
-     "For two narrow coherent slits separated d, far-field difference d sinθ, phase 2πd sinθ/λ plus any source phase. Constructive maxima at d sinθ=mλ. At small angle on screen distance L, fringe spacing λL/d. Interferometers compare optical path lengths nℓ; reflection phase shifts matter in thin films."
+     "In the two-slit model, geometry gives a far-field path difference d sinθ for slit separation d; this determines phase difference 2πd sinθ/λ plus any source phase. Constructive maxima at d sinθ=mλ. At small angle on screen distance L, fringe spacing λL/d. Interferometers compare optical path lengths nℓ; reflection phase shifts matter in thin films."
     ]
    ],
    [
     "Polarisation",
     [
-     "Transverse electromagnetic E may point in fixed direction or rotate. Linear polariser ideal transmits component along axis, amplitude E cosθ, giving Malus I=I₀ cos²θ for linearly polarised incidence. Circular polarisation combines equal orthogonal components with ±π/2 phase difference. Polarisation mismatches reduce interference cross terms."
+     "So far the field oscillations have been parallel; polarisation specifies how the transverse electric field points or rotates. Linear polariser ideal transmits component along axis, amplitude E cosθ, giving Malus I=I₀ cos²θ for linearly polarised incidence. Circular polarisation combines equal orthogonal components with ±π/2 phase difference. Polarisation mismatches reduce interference cross terms."
     ]
    ],
    [
     "Coherence and use",
     [
-     "Temporal coherence relates stable phase to bandwidth; spatial coherence relates phase correlation across locations. Interferometric sensors convert very small path changes into phase shifts; ambiguities modulo wavelength need reference or phase unwrapping. Real optical systems include noise, finite apertures and imperfect polarisation."
+     "The predicted fringe contrast needs stable relative phase: temporal coherence is related to bandwidth, while spatial coherence compares phase correlation between locations. Interferometric sensors convert very small path changes into phase shifts; ambiguities modulo wavelength need reference or phase unwrapping. Real optical systems include noise, finite apertures and imperfect polarisation."
     ]
    ]
   ],
@@ -1944,25 +1944,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Huygens and far field",
     [
-     "Each aperture point contributes wave amplitude with phase depending on direction. For rectangular slit width a with uniform illumination, far-field complex amplitude ∝∫₋a/2^a/2 e^(−ik x sinθ)dx. This is Fourier transform of aperture, equal to a sinc(πa sinθ/λ), where sinc u=sin u/u."
+     "Generalise two interfering paths to a continuum of contributions across a slit of width a: with uniform illumination, the far-field complex amplitude is proportional to ∫₋a/2^a/2 e^(−ik x sinθ)dx. For rectangular slit width a with uniform illumination, far-field complex amplitude ∝∫₋a/2^a/2 e^(−ik x sinθ)dx. This is Fourier transform of aperture, equal to a sinc(πa sinθ/λ), where sinc u=sin u/u."
     ]
    ],
    [
     "Single slit pattern",
     [
-     "Normalised intensity sinc²β. First zeros satisfy a sinθ=±λ; narrower slit gives wider central lobe. At θ=0 use continuous limit sinc 0=1. Fraunhofer approximation requires far field relative to aperture dimensions or suitable optical Fourier plane; near field includes quadratic phase terms."
+     "The squared magnitude of the sinc-shaped amplitude gives normalised intensity sinc²β, β=πa sinθ/λ. First zeros satisfy a sinθ=±λ; narrower slit gives wider central lobe. At θ=0 use continuous limit sinc 0=1. Fraunhofer approximation requires far field relative to aperture dimensions or suitable optical Fourier plane; near field includes quadratic phase terms."
     ]
    ],
    [
     "Resolution and gratings",
     [
-     "Circular aperture gives Airy pattern, first minimum sinθ≈1.22λ/D for small angle. Rayleigh criterion describes two ideal incoherent point images under conventional criterion, not absolute information limit. Grating spacing d selects maxima d sinθ=mλ; finite number of illuminated grooves sets width and resolving power."
+     "A circular opening has a different transform, the Airy pattern, whose ideal first minimum is sinθ≈1.22λ/D for a diameter D. Rayleigh criterion describes two ideal incoherent point images under conventional criterion, not absolute information limit. Grating spacing d selects maxima d sinθ=mλ; finite number of illuminated grooves sets width and resolving power."
     ]
    ],
    [
     "Applications",
     [
-     "Diffraction limits conventional optical resolution and produces X-ray crystal scattering peaks. Fourier optics treats lenses as spatial frequency transforms in paraxial conditions. Higher frequencies carry finer details; finite aperture filters them. Aberrations, coherence and noise may dominate real resolution."
+     "These spreading patterns determine how closely spaced details conventional optics can distinguish and how X-rays scatter from crystals. Fourier optics treats lenses as spatial frequency transforms in paraxial conditions. Higher frequencies carry finer details; finite aperture filters them. Aberrations, coherence and noise may dominate real resolution."
     ]
    ]
   ],
@@ -2041,25 +2041,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Motivation",
     [
-     "Classical waves explain interference but photons and matter exhibit discrete detections. de Broglie wavelength λ=h/p and photon energy E=hf connect wave parameters to momentum and energy. Quantum state describes amplitudes for possible measurement outcomes rather than a definite classical trajectory. Overall complex phase has no effect on a pure state's measurement probabilities."
+     "The need for amplitudes rather than classical trajectories comes from the combination of interference and discrete detection; the relations λ=h/p and E=hf connect wave properties with momentum and photon energy. Quantum state describes amplitudes for possible measurement outcomes rather than a definite classical trajectory. Overall complex phase has no effect on a pure state's measurement probabilities."
     ]
    ],
    [
     "Born rule and normalisation",
     [
-     "For one spatial coordinate, probability in [a,b] is ∫ₐᵇ|ψ(x)|² dx when total integral is one. In orthonormal basis ψ=Σcₙφₙ, cₙ=⟨φₙ,ψ⟩ and P(n)=|cₙ|² for ideal nondegenerate measurement in that basis. Coherent superposition may interfere because amplitudes add before modulus squared."
+     "For a position measurement, add the probability density across a region: P(a≤x≤b)=∫ₐᵇ|ψ(x)|² dx, with the integral over all space normalised to one. In orthonormal basis ψ=Σcₙφₙ, cₙ=⟨φₙ,ψ⟩ and P(n)=|cₙ|² for ideal nondegenerate measurement in that basis. Coherent superposition may interfere because amplitudes add before modulus squared."
     ]
    ],
    [
     "Observables and uncertainty",
     [
-     "Self-adjoint A has expectation ⟨A⟩=⟨ψ,Aψ⟩ and variance ⟨A²⟩−⟨A⟩² when moments/domain valid. For canonical x,p, [x,p]=iℏ gives ΔxΔp≥ℏ/2 by Robertson inequality. This is intrinsic spread in preparations, not merely instrument error. Measurements in incompatible bases cannot be treated as determinate simultaneous classical values."
+     "For a measurable quantity (observable) A, quantum theory uses a self-adjoint operator, meaning it equals its adjoint with the appropriate domain. This ensures real measurement values. For a state prepared in the same way repeatedly, the mean of measurements is ⟨A⟩=⟨ψ,Aψ⟩ and the spread squared is ⟨A²⟩−⟨A⟩² when the moments are defined. For canonical x,p, [x,p]=iℏ gives ΔxΔp≥ℏ/2 by Robertson inequality. This is intrinsic spread in preparations, not merely instrument error. Measurements in incompatible bases cannot be treated as determinate simultaneous classical values."
     ]
    ],
    [
     "Evolution and interpretation",
     [
-     "For closed nonrelativistic system, iℏ∂ₜψ=Hψ; self-adjoint H preserves norm. Ideal projective measurement updates state to normalised projected component for observed outcome. Real measurement may involve open systems, generalized measurements and decoherence. Distinguish prediction rules from interpretations of quantum ontology."
+     "Between measurements, an isolated nonrelativistic system evolves according to iℏ∂ₜψ=Hψ, where the self-adjoint Hamiltonian H generates norm-preserving time evolution. Ideal projective measurement updates state to normalised projected component for observed outcome. Real measurement may involve open systems, generalized measurements and decoherence. Distinguish prediction rules from interpretations of quantum ontology."
     ]
    ]
   ],
@@ -2143,25 +2143,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Stationary solutions",
     [
-     "For nonrelativistic particle with time-independent V(x), separate ψ(x,t)=φ(x)e^(−iEt/ℏ). Then −ℏ²φ″/(2m)+Vφ=Eφ. Where E>V constant, solutions oscillate with k=√(2m(E−V))/ℏ; where E<V, exponentials with κ=√(2m(V−E))/ℏ. This is a differential equation with boundary and normalisability requirements."
+     "For a time-independent potential V(x), separate the time evolution as ψ(x,t)=φ(x)e^(−iEt/ℏ). Substitution gives −ℏ²φ″/(2m)+Vφ=Eφ for the spatial shape φ and possible energies E. Where E>V constant, solutions oscillate with k=√(2m(E−V))/ℏ; where E<V, exponentials with κ=√(2m(V−E))/ℏ. This is a differential equation with boundary and normalisability requirements."
     ]
    ],
    [
     "Wells and bound states",
     [
-     "Infinite box width L has φ_n=√(2/L)sin(nπx/L), E_n=n²π²ℏ²/(2mL²), n≥1; n=0 gives zero wavefunction not state. Finite well allows decaying tails outside, so confinement weaker and finite number of bound levels. For finite potential jumps and constant mass, φ and φ′ continuous; infinite walls impose special boundary conditions."
+     "For confinement by an infinite box of width L, the zero-end conditions give φ_n=√(2/L)sin(nπx/L) and E_n=n²π²ℏ²/(2mL²), n≥1; the zero function at n=0 is not a state. Finite well allows decaying tails outside, so confinement weaker and finite number of bound levels. For finite potential jumps and constant mass, φ and φ′ continuous; infinite walls impose special boundary conditions."
     ]
    ],
    [
     "Barrier tunnelling",
     [
-     "For rectangular barrier V₀>E>0 of width a surrounded by V=0, matching waves gives T=[1+V₀² sinh²(κa)/(4E(V₀−E))]⁻¹. For thick barrier scales as e^(−2κa) times prefactor. Quantum transmission occurs without classical particle having enough total energy to cross. No energy conservation violation; wave boundary matching predicts probabilities."
+     "A finite barrier permits a nonzero transmitted wave: for width a with constant V₀>E>0 and V=0 outside, matching the waves gives T=[1+V₀² sinh²(κa)/(4E(V₀−E))]⁻¹, with κ=√(2m(V₀−E))/ℏ. For thick barrier scales as e^(−2κa) times prefactor. Quantum transmission occurs without classical particle having enough total energy to cross. No energy conservation violation; wave boundary matching predicts probabilities."
     ]
    ],
    [
     "Oscillator and approximations",
     [
-     "For V=½mω²x², normalisable states have E_n=ℏω(n+½); ground state has nonzero energy. Hermite polynomial times Gaussian gives eigenfunctions. Perturbation theory approximates small modifications to known spectrum; first-order nondegenerate energy shift ⟨n|V′|n⟩ when appropriate. Near degeneracies or large perturbations need other methods."
+     "Change the flat potential to a quadratic V=½mω²x²; normalisability selects energies E_n=ℏω(n+½), n=0,1,…, with nonzero ground energy. Hermite polynomial times Gaussian gives eigenfunctions. Perturbation theory approximates small modifications to known spectrum; first-order nondegenerate energy shift ⟨n|V′|n⟩ when appropriate. Near degeneracies or large perturbations need other methods."
     ]
    ]
   ],
@@ -2239,25 +2239,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Orbital angular momentum",
     [
-     "Classically L=r×p. Quantum components satisfy [Lₓ,Lᵧ]=iℏL_z and cyclic permutations. Squared L² commutes with each component; common eigenstates labelled ℓ,m have L² eigenvalue ℏ²ℓ(ℓ+1), L_z=ℏm, m=−ℓ,…,ℓ. A state of definite L_z need not have definite Lₓ."
+     "The orbital quantity begins with the classical angular momentum L=r×p, but quantum theory replaces its components with operators. Quantum components satisfy [Lₓ,Lᵧ]=iℏL_z and cyclic permutations. Squared L² commutes with each component; common eigenstates labelled ℓ,m have L² eigenvalue ℏ²ℓ(ℓ+1), L_z=ℏm, m=−ℓ,…,ℓ. A state of definite L_z need not have definite Lₓ."
     ]
    ],
    [
     "Spin half",
     [
-     "Intrinsic spin is not a tiny classical sphere rotating. For spin ½, S_i=ℏσ_i/2 with Pauli matrices. In z basis, σ_z=diag(1,−1), σ_x swaps components. Spin up along an axis making angle θ with +z has z-up probability cos²(θ/2). Rotations act via unitary spinors; a 2π rotation changes sign, globally unobservable for isolated state."
+     "Spin is a separate intrinsic degree of freedom, not the orbital motion of a tiny spinning rigid sphere. For spin ½, S_i=ℏσ_i/2 with Pauli matrices. In z basis, σ_z=diag(1,−1), σ_x swaps components. Spin up along an axis making angle θ with +z has z-up probability cos²(θ/2). Rotations act via unitary spinors; a 2π rotation changes sign, globally unobservable for isolated state."
     ]
    ],
    [
     "Magnetic effects",
     [
-     "Magnetic moment interacts with B through H=−μ·B. Field splits levels depending on moment projection (Zeeman effect). Transition amplitudes depend on matrix elements of perturbing operator. Nondegenerate first-order energy shift is diagonal expectation; degenerate states require diagonalising perturbation within degenerate subspace."
+     "Because a magnetic moment couples to the field, its Hamiltonian contribution is H=−μ·B, where μ is the moment vector. Field splits levels depending on moment projection (Zeeman effect). Transition amplitudes depend on matrix elements of perturbing operator. Nondegenerate first-order energy shift is diagonal expectation; degenerate states require diagonalising perturbation within degenerate subspace."
     ]
    ],
    [
     "Domains and significance",
     [
-     "Addition of angular momenta combines representations and gives allowed total j values from |j₁−j₂| to j₁+j₂. Spin and exchange statistics matter for atoms and materials; Pauli exclusion follows fermionic antisymmetry, not electrostatic repulsion. Time-dependent perturbation theory and selection rules address transitions, with probabilities controlled by matrix elements and symmetry."
+     "When two angular momenta are combined, the possible total quantum numbers range in unit steps from |j₁−j₂| to j₁+j₂. Spin and exchange statistics matter for atoms and materials; Pauli exclusion follows fermionic antisymmetry, not electrostatic repulsion. Time-dependent perturbation theory and selection rules address transitions, with probabilities controlled by matrix elements and symmetry."
     ]
    ]
   ],
@@ -2335,25 +2335,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Hydrogen-like states",
     [
-     "For one electron and nucleus charge +Ze, Coulomb potential −Ze²/(4πε₀r). Separate stationary Schrödinger equation in spherical coordinates. Angular functions are spherical harmonics, radial functions involve associated Laguerre polynomials. Ignoring fine structure and using effectively infinite nuclear mass, energies E_n≈−13.6Z²/n² eV, n≥1; ionisation reaches continuum E≥0."
+     "For a hydrogen-like atom of one electron and nuclear charge +Ze, start from electrostatic attraction expressed by Coulomb potential energy −Ze²/(4πε₀r). Separate stationary Schrödinger equation in spherical coordinates. Angular functions are spherical harmonics, radial functions involve associated Laguerre polynomials. Ignoring fine structure and using effectively infinite nuclear mass, energies E_n≈−13.6Z²/n² eV, n≥1; ionisation reaches continuum E≥0."
     ]
    ],
    [
     "Spectra",
     [
-     "Photon energy h f=E_initial−E_final for emission to lower energy, wavelength hc/ΔE in vacuum. For hydrogen n=3→2, ΔE≈13.6(1/4−1/9)=1.889 eV, wavelength ≈656 nm. Not every pair produces strong transition: dipole matrix element and selection rules matter."
+     "A transition to a lower stationary energy can emit a photon with h f=E_initial−E_final; in vacuum its wavelength is hc/ΔE. For hydrogen n=3→2, ΔE≈13.6(1/4−1/9)=1.889 eV, wavelength ≈656 nm. Not every pair produces strong transition: dipole matrix element and selection rules matter."
     ]
    ],
    [
     "Many electrons and bonds",
     [
-     "Electrons fill spin orbitals subject to antisymmetry, with interactions and screening shifting energies. Orbital is quantum wavefunction, not planetary path. Molecular orbitals combine atomic amplitudes; bonding/antibonding energy differences depend on overlap and potential. Ionic and covalent bonding are useful descriptions, not always mutually exclusive."
+     "Adding electrons introduces their mutual interactions and antisymmetry: allowed spin orbitals fill subject to the exclusion principle, and screening changes their energies. Orbital is quantum wavefunction, not planetary path. Molecular orbitals combine atomic amplitudes; bonding/antibonding energy differences depend on overlap and potential. Ionic and covalent bonding are useful descriptions, not always mutually exclusive."
     ]
    ],
    [
     "Molecules and spectroscopy",
     [
-     "Molecules have electronic, vibrational and rotational energy scales. Ideal rigid rotor E_J=ℏ²J(J+1)/(2I); small vibration has harmonic spacing ℏω. Rotational IR/microwave and vibrational IR spectra probe geometry and force constants subject to selection rules. Real spectra include finite linewidths, environment and multiple interactions."
+     "Molecules can exchange energy by changing electronic states, vibrating bonds or rotating as a whole, with distinct typical energy scales. Ideal rigid rotor E_J=ℏ²J(J+1)/(2I); small vibration has harmonic spacing ℏω. Rotational IR/microwave and vibrational IR spectra probe geometry and force constants subject to selection rules. Real spectra include finite linewidths, environment and multiple interactions."
     ]
    ]
   ],
@@ -2438,25 +2438,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Crystal periodicity",
     [
-     "Lattice translations R repeat ideal structure; basis atoms decorate lattice. Reciprocal lattice vectors G satisfy e^(iG·R)=1. In diffraction, elastic scattering peaks occur when wavevector transfer matches G. Bragg law 2d sinθ=nλ corresponds to constructive path difference from planes spaced d."
+     "Describe the repeating lattice by translation vectors R, with a group of basis atoms repeated at each lattice point. Reciprocal lattice vectors G satisfy e^(iG·R)=1. In diffraction, elastic scattering peaks occur when wavevector transfer matches G. Bragg law 2d sinθ=nλ corresponds to constructive path difference from planes spaced d."
     ]
    ],
    [
     "Phonons",
     [
-     "Atoms coupled by local restoring forces have collective normal modes. For 1D monatomic chain mass m, spring K and spacing a, ω(k)=2√(K/m)|sin(ka/2)|. Long wavelength approximates sound with slope a√(K/m); dispersion bends near zone edge. Quantised vibrational excitations are phonons, carrying energy and crystal momentum."
+     "The small coupled-spring model generalises to many atoms whose collective vibration patterns are normal modes. For 1D monatomic chain mass m, spring K and spacing a, ω(k)=2√(K/m)|sin(ka/2)|. Long wavelength approximates sound with slope a√(K/m); dispersion bends near zone edge. Quantised vibrational excitations are phonons, carrying energy and crystal momentum."
     ]
    ],
    [
     "Electronic bands",
     [
-     "Periodic potential gives Bloch states ψ_k(r)=e^(ik·r)u_k(r) with periodic u. Allowed energies vary with k, separated by possible gaps due to coupling of waves at reciprocal-lattice boundaries. A filled valence band and empty conduction band with gap can make insulator or semiconductor; thermal excitation/doping change carrier populations. Effective mass depends on band curvature."
+     "Electrons also experience the lattice repetition: a periodic potential admits Bloch states ψ_k(r)=e^(ik·r)u_k(r), where u_k repeats with the lattice. Allowed energies vary with k, separated by possible gaps due to coupling of waves at reciprocal-lattice boundaries. A filled valence band and empty conduction band with gap can make insulator or semiconductor; thermal excitation/doping change carrier populations. Effective mass depends on band curvature."
     ]
    ],
    [
     "Magnetic and material behaviour",
     [
-     "Electron spin and orbital moments contribute magnetism; exchange interactions may order moments (ferromagnetism/antiferromagnetism). Susceptibility describes response, not always linear/single-valued. Real materials have defects, disorder, grain boundaries and interactions that affect transport, strength and properties beyond perfect-lattice theory."
+     "The magnetic moments associated with electron spin and orbital motion can order through exchange interactions, giving ferro- or antiferromagnetic behaviour. Susceptibility describes response, not always linear/single-valued. Real materials have defects, disorder, grain boundaries and interactions that affect transport, strength and properties beyond perfect-lattice theory."
     ]
    ]
   ],
@@ -2540,25 +2540,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Nuclear structure",
     [
-     "Nuclei contain protons and neutrons (nucleons), bound by residual strong interaction with proton electrostatic repulsion. Mass defect Δm=Zm_p+Nm_n−M_nucleus corresponds to binding energy B=Δmc²; binding per nucleon compares stability trends, not direct decay probability. Nuclear and atomic masses must not be mixed without electron bookkeeping."
+     "The strong-interaction binding of nucleons and repulsion of positively charged protons together influence nuclear mass and energy. Mass defect Δm=Zm_p+Nm_n−M_nucleus corresponds to binding energy B=Δmc²; binding per nucleon compares stability trends, not direct decay probability. Nuclear and atomic masses must not be mixed without electron bookkeeping."
     ]
    ],
    [
     "Radioactive decay",
     [
-     "Unstable nuclei may undergo alpha emission, beta transitions or gamma de-excitation depending on available states and conservation rules. Individual decay time is random; ensemble expectation N(t)=N₀e^(−λt) for constant decay rate per nucleus. Activity A=λN in becquerels. Half-life ln2/λ does not depend on initial population under this model."
+     "When a nucleus has energetically and quantum-mechanically allowed decay channels, alpha emission, beta transitions or gamma de-excitation can occur. Individual decay time is random; ensemble expectation N(t)=N₀e^(−λt) for constant decay rate per nucleus. Activity A=λN in becquerels. Half-life ln2/λ does not depend on initial population under this model."
     ]
    ],
    [
     "Reaction energetics",
     [
-     "Q=(sum initial rest masses−sum final rest masses)c². Positive Q corresponds to available kinetic or excitation energy after conservation of energy/momentum; negative Q requires energy input and threshold may exceed |Q| because recoil. Charge, baryon number and other relevant quantum numbers constrain channels. Binding energy patterns explain why fusion of light nuclei or splitting heavy nuclei can release energy, with actual reaction physics governed by barriers and probabilities."
+     "The same mass-energy relation used to quantify binding defines a reaction's net energy release Q=(sum initial rest masses−sum final rest masses)c². Positive Q corresponds to available kinetic or excitation energy after conservation of energy/momentum; negative Q requires energy input and threshold may exceed |Q| because recoil. Charge, baryon number and other relevant quantum numbers constrain channels. Binding energy patterns explain why fusion of light nuclei or splitting heavy nuclei can release energy, with actual reaction physics governed by barriers and probabilities."
     ]
    ],
    [
     "Measurements and limits",
     [
-     "Observed counts fluctuate, often approximately Poisson under stable independent detection. Background, efficiency, dead time and branching ratios alter measured activity. Radioactive decay may follow chains, requiring coupled ODEs rather than a single exponential. Educational equations do not specify handling, shielding or practical nuclear engineering procedures."
+     "A detector records individual events rather than the smooth ensemble curve; the count fluctuates and is often approximately Poisson for stable independent observations. Background, efficiency, dead time and branching ratios alter measured activity. Radioactive decay may follow chains, requiring coupled ODEs rather than a single exponential. Educational equations do not specify handling, shielding or practical nuclear engineering procedures."
     ]
    ]
   ],
@@ -2641,25 +2641,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Matter and interactions",
     [
-     "Standard Model includes quarks and leptons as spin-half matter fields, and gauge bosons mediating electromagnetic, weak and strong interactions. Photons are electromagnetic; gluons strong; W/Z weak. Higgs field is involved in electroweak symmetry breaking and elementary particle masses; most ordinary nucleon mass reflects strong interaction energy. Gravity is not included in the Standard Model."
+     "The Standard Model's elementary matter fields are spin-half quarks and leptons; gauge bosons describe the electromagnetic, weak and strong interactions. Photons are electromagnetic; gluons strong; W/Z weak. Higgs field is involved in electroweak symmetry breaking and elementary particle masses; most ordinary nucleon mass reflects strong interaction energy. Gravity is not included in the Standard Model."
     ]
    ],
    [
     "Composite particles and quantum numbers",
     [
-     "Protons and neutrons are baryons with valence quark descriptions uud and udd, plus gluons and sea contributions. Mesons contain quark-antiquark valence structure. Charged leptons include electron, muon, tau; neutrinos are electrically neutral leptons with mixing. Conservation of energy, momentum and electric charge constrains reactions; additional approximate or process-dependent quantum number laws require context."
+     "The proton and neutron examples are composite baryons, with valence quark descriptions uud and udd respectively, together with gluons and sea-quark contributions. Mesons contain quark-antiquark valence structure. Charged leptons include electron, muon, tau; neutrinos are electrically neutral leptons with mixing. Conservation of energy, momentum and electric charge constrains reactions; additional approximate or process-dependent quantum number laws require context."
     ]
    ],
    [
     "Scattering",
     [
-     "A cross section is probability scale with area units; for flux Φ incident on a thin target with N centres, expected event rate approximately ΦNσ under independent-interaction assumptions. Differential cross section dσ/dΩ describes angle distribution. Classical Rutherford scattering from repulsive Coulomb field varies as sin⁻⁴(θ/2); divergence at small angles is moderated by screening or experimental limits. Quantum amplitudes add before probabilities."
+     "Quantify the likelihood of a scattering event by a cross section σ with units of area: for incident flux Φ on a thin target with N independent scattering centres, the expected event rate is approximately ΦNσ. Differential cross section dσ/dΩ describes angle distribution. Classical Rutherford scattering from repulsive Coulomb field varies as sin⁻⁴(θ/2); divergence at small angles is moderated by screening or experimental limits. Quantum amplitudes add before probabilities."
     ]
    ],
    [
     "Why symmetry matters",
     [
-     "Gauge and spacetime symmetries organise field theory and interaction laws; observed particles correspond to excitations of fields. High-energy reactions may create new particle-antiparticle pairs if conservation laws and thresholds permit. The Standard Model is extremely successful but omits quantum gravity and does not by itself explain dark matter or neutrino masses in minimal form. Precision experiments require statistical uncertainty and detector calibration."
+     "The patterns of allowed interactions arise from gauge and spacetime symmetries of field theory; observed particles correspond to excitations of fields. High-energy reactions may create new particle-antiparticle pairs if conservation laws and thresholds permit. The Standard Model is extremely successful but omits quantum gravity and does not by itself explain dark matter or neutrino masses in minimal form. Precision experiments require statistical uncertainty and detector calibration."
     ]
    ]
   ],
@@ -2736,25 +2736,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Postulates and invariant",
     [
-     "Physical laws have same form in inertial frames and vacuum light speed c is invariant. Lorentz boosts along x: x′=γ(x−vt), t′=γ(t−vx/c²), γ=1/√(1−v²/c²), y,z unchanged. Direct expansion shows c²dt²−dx²−dy²−dz² invariant, using +−−− sign convention. Events coincide or differ independently of coordinate labels."
+     "Starting from invariant vacuum light speed and the same laws in all inertial frames, a boost along x has x′=γ(x−vt), t′=γ(t−vx/c²), γ=1/√(1−v²/c²), leaving y and z unchanged. Lorentz boosts along x: x′=γ(x−vt), t′=γ(t−vx/c²), γ=1/√(1−v²/c²), y,z unchanged. Direct expansion shows c²dt²−dx²−dy²−dz² invariant, using +−−− sign convention. Events coincide or differ independently of coordinate labels."
     ]
    ],
    [
     "Proper time and simultaneity",
     [
-     "Along a timelike worldline dτ=dt√(1−v²/c²), time measured by clock following path. Inertial moving clock accumulates less proper time than coordinate time between its ticks in chosen frame. Length contraction L=L₀/γ compares endpoints measured simultaneously in observer frame; simultaneity itself frame-dependent. Do not mix events from incompatible measurements."
+     "For a clock moving below light speed along a timelike path, the invariant interval gives its own elapsed proper time dτ=dt√(1−v²/c²). Inertial moving clock accumulates less proper time than coordinate time between its ticks in chosen frame. Length contraction L=L₀/γ compares endpoints measured simultaneously in observer frame; simultaneity itself frame-dependent. Do not mix events from incompatible measurements."
     ]
    ],
    [
     "Velocity transformations",
     [
-     "For collinear u′=(u−v)/(1−uv/c²); if u=c, u′=c. Low speeds recover Galilean subtraction. Rapidity χ=atanh(v/c) gives γ=coshχ, γv/c=sinhχ, so collinear boosts add rapidities. Lorentz boosts are hyperbolic rotations preserving indefinite metric."
+     "Use the same boost to relate measured velocities along x: u′=(u−v)/(1−uv/c²), rather than simply subtracting v. Substituting u=c gives u′=c. Low speeds recover Galilean subtraction. Rapidity χ=atanh(v/c) gives γ=coshχ, γv/c=sinhχ, so collinear boosts add rapidities. Lorentz boosts are hyperbolic rotations preserving indefinite metric."
     ]
    ],
    [
     "Example and meaning",
     [
-     "At v=0.6c, γ=1.25, so 4 s proper time corresponds to 5 s coordinate time for inertial clock in that frame. No material body reaches c by finite energy acceleration. Twin-path comparisons depend on actual worldlines and proper-time integrals, not a paradox of symmetric constant velocities. Accelerated and gravitational frames require careful extension."
+     "Check the proper-time rule at v=0.6c: γ=1.25 and a clock's 4 s proper time corresponds to 5 s coordinate time in that inertial frame. No material body reaches c by finite energy acceleration. Twin-path comparisons depend on actual worldlines and proper-time integrals, not a paradox of symmetric constant velocities. Accelerated and gravitational frames require careful extension."
     ]
    ]
   ],
@@ -2830,25 +2830,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Four-momentum",
     [
-     "For massive particle p^μ=(E/c,p), E=γmc² and p=γmv. Norm under +−−− metric is (E/c)²−p²=m²c². Thus E²=p²c²+m²c⁴. Rest mass m is invariant; energy and spatial momentum depend on observer. Avoid outdated language that mass itself increases with speed."
+     "Combine the observer-dependent energy and three spatial momentum components into four-momentum p^μ=(E/c,p), with E=γmc² and p=γmv for a massive particle. Norm under +−−− metric is (E/c)²−p²=m²c². Thus E²=p²c²+m²c⁴. Rest mass m is invariant; energy and spatial momentum depend on observer. Avoid outdated language that mass itself increases with speed."
     ]
    ],
    [
     "Nonrelativistic limit",
     [
-     "K=E−mc²=(γ−1)mc². Expand γ≈1+½β²+3β⁴/8, recovering K≈½mv² for v≪c. At v=0.6c, γ=1.25, kinetic energy 0.25mc²; classical 0.18mc² underestimates it. Near c energy increases without bound for nonzero rest mass."
+     "Subtract the invariant rest energy to obtain kinetic energy K=E−mc²=(γ−1)mc². Expand γ≈1+½β²+3β⁴/8, recovering K≈½mv² for v≪c. At v=0.6c, γ=1.25, kinetic energy 0.25mc²; classical 0.18mc² underestimates it. Near c energy increases without bound for nonzero rest mass."
     ]
    ],
    [
     "Massless particles and systems",
     [
-     "For photon m=0, E=pc=hf, momentum h/λ. A composite system can have invariant mass from energy and momenta: two opposite photons equal E have zero total p and invariant mass 2E/c² though each is massless. Rest energy includes internal energy and binding, so mass of bound system can differ from sum constituent rest masses."
+     "For a photon the same energy-momentum relation with m=0 gives E=pc=hf and momentum magnitude h/λ. A composite system can have invariant mass from energy and momenta: two opposite photons equal E have zero total p and invariant mass 2E/c² though each is massless. Rest energy includes internal energy and binding, so mass of bound system can differ from sum constituent rest masses."
     ]
    ],
    [
     "Conservation",
     [
-     "Four-momentum is conserved in isolated reactions and transforms consistently between frames. Centre-of-momentum energy determines possible final invariant masses; momentum conservation may require recoil. Relativity is essential for high-energy particle physics, nuclear binding and precision clocks, while Newtonian approximations are accurate when speeds and gravitational potentials are small."
+     "Add four-momenta, not merely rest masses, when applying conservation to an isolated reaction; the total transforms consistently between inertial frames. Centre-of-momentum energy determines possible final invariant masses; momentum conservation may require recoil. Relativity is essential for high-energy particle physics, nuclear binding and precision clocks, while Newtonian approximations are accurate when speeds and gravitational potentials are small."
     ]
    ]
   ],
@@ -2924,25 +2924,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Equivalence principle",
     [
-     "A freely falling local laboratory neglecting tidal effects behaves like an inertial laboratory; uniform acceleration can mimic local gravitational effects. This does not remove gravity across extended regions because neighbouring free-fall worldlines can converge or diverge. Curvature encodes such tidal behaviour."
+     "The free-falling laboratory is locally equivalent to an inertial one only when tidal differences across its size and duration can be neglected. This does not remove gravity across extended regions because neighbouring free-fall worldlines can converge or diverge. Curvature encodes such tidal behaviour."
     ]
    ],
    [
     "Metric and geodesics",
     [
-     "Spacetime interval ds²=g_μν dx^μdx^ν with Lorentzian signature. Timelike geodesics give ideal free-fall massive particle motion (proper-time extremals); null geodesics describe light in geometric optics. Coordinate acceleration can vanish in a locally inertial frame even when curvature remains."
+     "The curved-spacetime description replaces a fixed Minkowski metric with position-dependent coefficients g_μν; interval ds²=g_μν dx^μdx^ν retains Lorentzian signature. Timelike geodesics give ideal free-fall massive particle motion (proper-time extremals); null geodesics describe light in geometric optics. Coordinate acceleration can vanish in a locally inertial frame even when curvature remains."
     ]
    ],
    [
     "Field equations",
     [
-     "Einstein equations G_μν+Λg_μν=(8πG/c⁴)T_μν relate geometry to stress-energy and cosmological constant. G is Einstein tensor built from Ricci curvature and scalar curvature; T includes energy density, momentum and stress. These nonlinear coupled PDEs require boundary/initial data. They reduce to Newtonian gravity in suitable weak-field slow-motion limit."
+     "The metric is not chosen arbitrarily: Einstein equations G_μν+Λg_μν=(8πG/c⁴)T_μν relate its curvature to stress-energy and the cosmological constant Λ. G is Einstein tensor built from Ricci curvature and scalar curvature; T includes energy density, momentum and stress. These nonlinear coupled PDEs require boundary/initial data. They reduce to Newtonian gravity in suitable weak-field slow-motion limit."
     ]
    ],
    [
     "Spherical example",
     [
-     "For ideal static nonrotating spherical exterior Schwarzschild metric has factor (1−2GM/(rc²)) in time component and inverse in radial coefficient (outside horizon). r_s=2GM/c² is Schwarzschild radius; horizon not material surface, and coordinate singularity there need not be curvature singularity. For weak stationary field, fractional gravitational frequency shift scale ΔΦ/c² between clocks. Practical GPS and astrophysical calculations use appropriate full models."
+     "For the vacuum exterior of an ideal spherical nonrotating mass, the Schwarzschild geometry gives time coefficient 1−2GM/(rc²) and the inverse factor in the magnitude of the radial coefficient outside the horizon. The Schwarzschild radius r_s=2GM/c² identifies the horizon for the ideal black-hole exterior; this is not a material surface, and a coordinate singularity there need not be a curvature singularity. For weak stationary field, fractional gravitational frequency shift scale ΔΦ/c² between clocks. Practical GPS and astrophysical calculations use appropriate full models."
     ]
    ]
   ],
@@ -3020,25 +3020,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Hydrostatic balance",
     [
-     "Within approximate spherical star, mass m(r) obeys dm/dr=4πr²ρ, and pressure gradient dp/dr=−Gm(r)ρ/r². Gravitational attraction requires support from thermal, radiation or degeneracy pressure. Equations need an equation of state and central/surface conditions, not just mass."
+     "Build the balance between weight and pressure layer by layer in a spherical static star: dm/dr=4πr²ρ and dp/dr=−Gm(r)ρ/r². Gravitational attraction requires support from thermal, radiation or degeneracy pressure. Equations need an equation of state and central/surface conditions, not just mass."
     ]
    ],
    [
     "Energy generation and transport",
     [
-     "Energy produced in stellar interior and transported by radiation or convection. Luminosity increases outward where energy generated; dL/dr=4πr²ρε for local energy generation per mass ε. Surface luminosity of ideal blackbody L=4πR²σ_SB T_eff⁴. Flux observed at distance d in isotropic unobscured case is L/(4πd²)."
+     "The thermal support requires energy generation and transport through the interior by radiation or convection. Luminosity increases outward where energy generated; dL/dr=4πr²ρε for local energy generation per mass ε. Surface luminosity of ideal blackbody L=4πR²σ_SB T_eff⁴. Flux observed at distance d in isotropic unobscured case is L/(4πd²)."
     ]
    ],
    [
     "Evolution and compact objects",
     [
-     "Main-sequence stars derive long-term energy from hydrogen fusion, evolve according to mass, composition and energy balance. Exhausted cores may form white dwarfs supported by electron degeneracy; more massive remnants can be neutron stars with dense matter support or black holes. Simple scales do not predict exact outcomes; detailed equations of state and stellar mass loss matter."
+     "The source of sustained energy changes during stellar evolution: main-sequence stars obtain it from hydrogen fusion, while later stages depend on mass, composition and energy balance. Exhausted cores may form white dwarfs supported by electron degeneracy; more massive remnants can be neutron stars with dense matter support or black holes. Simple scales do not predict exact outcomes; detailed equations of state and stellar mass loss matter."
     ]
    ],
    [
     "Observability",
     [
-     "Spectra reveal effective temperature, composition and motion; luminosity depends on radius and surface temperature. Wien displacement λ_max T≈2.898×10⁻³ m K for wavelength spectral radiance. Combining measurements requires distance, extinction and calibration. Blackbody idealisation ignores lines and atmosphere; gravitation and relativity matter for compact objects."
+     "The star's internal conditions cannot usually be observed directly, so use spectra and brightness to infer effective temperature, composition and motion. Wien displacement λ_max T≈2.898×10⁻³ m K for wavelength spectral radiance. Combining measurements requires distance, extinction and calibration. Blackbody idealisation ignores lines and atmosphere; gravitation and relativity matter for compact objects."
     ]
    ]
   ],
@@ -3116,25 +3116,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Expansion",
     [
-     "Homogeneous isotropic cosmology uses scale factor a(t) multiplying comoving distances. For comoving separation χ (locally flat convention), proper distance D=aχ, recession rate Ḋ=H D with H=ȧ/a. Expansion is not ordinary explosion into pre-existing empty space. Bound systems need not expand with cosmological scale factor."
+     "The expanding-distance illustration uses a common scale factor a(t) multiplying comoving separations in a homogeneous and isotropic cosmology. For comoving separation χ (locally flat convention), proper distance D=aχ, recession rate Ḋ=H D with H=ȧ/a. Expansion is not ordinary explosion into pre-existing empty space. Bound systems need not expand with cosmological scale factor."
     ]
    ],
    [
     "Redshift",
     [
-     "For light exchanged by comoving source/observer in FLRW spacetime, 1+z=a_obs/a_emit=λ_obs/λ_emit. Low redshift and nearby distances yield approximate cz≈H₀D, not an unrestricted velocity formula at high z. Peculiar velocities and gravitational shifts can contribute to observed z."
+     "Light wavelengths also stretch with the scale factor for comoving emission and observation in FLRW spacetime, giving 1+z=a_obs/a_emit=λ_obs/λ_emit. Low redshift and nearby distances yield approximate cz≈H₀D, not an unrestricted velocity formula at high z. Peculiar velocities and gravitational shifts can contribute to observed z."
     ]
    ],
    [
     "Friedmann model",
     [
-     "For scale factor normalised today and curvature constant k with compatible length convention, H²=(8πG/3)ρ−kc²/a²+Λc²/3, using mass-equivalent energy density ρ. Matter dilution ∝a⁻³, radiation ∝a⁻⁴; cosmological constant density constant. Expansion history follows coupled equations and model inputs; simple matter-dominated flat case a∝t^(2/3)."
+     "The rate of expansion H=ȧ/a is predicted by the Friedmann equation H²=(8πG/3)ρ−kc²/a²+Λc²/3 with mass-equivalent energy density ρ and compatible curvature and scale-factor units (often a is normalised to one today). Matter dilution ∝a⁻³, radiation ∝a⁻⁴; cosmological constant density constant. Expansion history follows coupled equations and model inputs; simple matter-dominated flat case a∝t^(2/3)."
     ]
    ],
    [
     "Evidence and limits",
     [
-     "Galaxy redshifts/distances, cosmic microwave background anisotropy, primordial element abundance and structure constrain cosmological models. Dark matter inferred from gravitational phenomena; dark energy term describes accelerated expansion in common models. Their microscopic nature remains unresolved. Cosmological parameters are measured estimates with uncertainty and model dependence, not derived solely from Hubble law."
+     "To distinguish candidate expansion histories, compare predictions with independent observations of galaxy redshifts and distances, cosmic microwave background anisotropy, primordial elements and structure. Dark matter inferred from gravitational phenomena; dark energy term describes accelerated expansion in common models. Their microscopic nature remains unresolved. Cosmological parameters are measured estimates with uncertainty and model dependence, not derived solely from Hubble law."
     ]
    ]
   ],
@@ -3213,25 +3213,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Dimensions and calibration",
     [
-     "Equation dimensions must agree; dimensionless groups can reveal controlling scales. Calibration compares instrument indication to reference. A linear model y=a+bx may contain offset a and sensitivity b. Units and SI prefixes matter: 1 mm differs from 1 m by 10³. Dimensional consistency is necessary but does not prove a model correct."
+     "Begin with the measured quantity and its units: every additive term and both sides of a physical equation must have compatible dimensions. Calibration compares instrument indication to reference. A linear model y=a+bx may contain offset a and sensitivity b. Units and SI prefixes matter: 1 mm differs from 1 m by 10³. Dimensional consistency is necessary but does not prove a model correct."
     ]
    ],
    [
     "Random and systematic effects",
     [
-     "Repeat readings estimate scatter but shared offset or drift is not removed by averaging. Include reference uncertainty, resolution, correlations and model assumptions. First-order propagation u_y²≈Σ cᵢcⱼ Cov(xᵢ,xⱼ), sensitivities from derivative. A reported expanded uncertainty k u_y needs justified coverage factor and distribution."
+     "To separate instrument behaviour from reading-to-reading variation, repeat the observations and inspect their scatter, recognising that shared offsets and drift remain. Include reference uncertainty, resolution, correlations and model assumptions. First-order propagation u_y²≈Σ cᵢcⱼ Cov(xᵢ,xⱼ), sensitivities from derivative. A reported expanded uncertainty k u_y needs justified coverage factor and distribution."
     ]
    ],
    [
     "Fitting and evidence",
     [
-     "For independent normal observations yᵢ with known standard uncertainties σᵢ, weighted least squares minimises χ²=Σ[(yᵢ−model_i)/σᵢ]². Residual patterns can flag wrong model, correlation or heteroscedasticity. Reduced χ²=χ²/(n−p) for fitted p parameters under appropriate assumptions is diagnostic, not stand-alone validity certificate. Do not tune uncertainty merely to obtain χ²≈1."
+     "For a model of independent normal readings yᵢ with known standard uncertainties σᵢ, scale each residual by its uncertainty and minimise χ²=Σ[(yᵢ−model_i)/σᵢ]². Residual patterns can flag wrong model, correlation or heteroscedasticity. Reduced χ²=χ²/(n−p) for fitted p parameters under appropriate assumptions is diagnostic, not stand-alone validity certificate. Do not tune uncertainty merely to obtain χ²≈1."
     ]
    ],
    [
     "Experimental design",
     [
-     "Specify measurand, control variables, repeated independent observations and testable prediction. Record raw readings, timestamps, calibration and units, not only processed averages. Consider blind controls and independent validation. Engineering test-analysis comparison requires both model and measurement uncertainty; agreement does not prove unique physical explanation."
+     "Design the test around a precisely defined measurand (what is being measured), controlled inputs, independent repetitions and a prediction that can be tested. Record raw readings, timestamps, calibration and units, not only processed averages. Consider blind controls and independent validation. Engineering test-analysis comparison requires both model and measurement uncertainty; agreement does not prove unique physical explanation."
     ]
    ]
   ],
@@ -3312,25 +3312,25 @@ window.SFS_CHAPTERS.push(...[
    [
     "Deterministic models",
     [
-     "Discretise equations into steps or mesh, with stated algorithm and boundary conditions. Compare against analytic limits and manufactured solutions. Refine discretisation; for leading error Chᵖ, convergence should approach expected order in asymptotic range. Stiff or chaotic dynamics may require special methods and careful interpretation of trajectories."
+     "To calculate a deterministic equation on a computer, choose the time steps or spatial mesh, boundary data and algorithm that approximate it. Compare against analytic limits and manufactured solutions. Refine discretisation; for leading error Chᵖ, convergence should approach expected order in asymptotic range. Stiff or chaotic dynamics may require special methods and careful interpretation of trajectories."
     ]
    ],
    [
     "Monte Carlo",
     [
-     "For uniform points in unit square, proportion inside quarter circle x²+y²≤1 estimates π/4. π̂=4K/N, standard error approximately 4√[p̂(1−p̂)/N] under independent samples; error shrinks as 1/√N statistically. Four times samples halve sampling error, unlike deterministic grid convergence. Random seed supports reproducibility, not proof of unbiased randomness."
+     "To make the sampling-error rule concrete, the proportion of uniformly sampled points in the quarter circle x²+y²≤1 inside the unit square estimates π/4. With K hits among N independent points, p̂=K/N, π̂=4K/N and approximate standard error 4√[p̂(1−p̂)/N]. The typical sampling error falls as 1/√N. Four times samples halve sampling error, unlike deterministic grid convergence. Random seed supports reproducibility, not proof of unbiased randomness."
     ]
    ],
    [
     "Stochastic and physical models",
     [
-     "Monte Carlo integration samples random variables, expectation estimated by sample mean. Importance sampling chooses alternative distribution with weights to reduce variance when designed correctly. Markov chain samples may be correlated, reducing effective sample size. Simulations may combine deterministic dynamics and stochastic inputs, with uncertainty propagation requiring distribution assumptions."
+     "The same sampling idea approximates expectations by sample averages when suitable random variables are drawn; the precision depends on their variance and dependence. Importance sampling chooses alternative distribution with weights to reduce variance when designed correctly. Markov chain samples may be correlated, reducing effective sample size. Simulations may combine deterministic dynamics and stochastic inputs, with uncertainty propagation requiring distribution assumptions."
     ]
    ],
    [
     "Reproducibility and validation",
     [
-     "Record code version, input data, units, random seed, tolerances and convergence checks. Verification asks whether equations solved correctly; validation asks whether those equations adequately describe measured reality for intended use. No simulation becomes approved engineering decision data solely because numerical error is small. Independent evidence and documented limitations remain essential."
+     "For a simulation result to be independently reproducible, record code version, inputs, units, random seed where relevant, tolerances and convergence checks. Verification asks whether equations solved correctly; validation asks whether those equations adequately describe measured reality for intended use. No simulation becomes approved engineering decision data solely because numerical error is small. Independent evidence and documented limitations remain essential."
     ]
    ]
   ],

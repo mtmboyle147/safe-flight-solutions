@@ -31,8 +31,9 @@
   for(const entry of [...(g?.terms||[]),...(extra?.terms||[])])addTerm(entry.term,entry.definition,article.id);
   t.formula.split("; ").forEach((expression,i)=>addEquation(d?.names[i]||t.title,expression,d?.symbols||"",t.caution,article));
  }
+ const theoryId=id=>window.SFS_TOPIC_OWNERSHIP?.[id]?.primary||"eng:"+id;
  for(const d of window.EA_DEEP_DIVES){
-  const article={id:"deep:"+d.id,section:"Maths",topic:d.id==="partial-derivatives"?"Multivariable calculus":"Partial differential equations",title:d.title,description:d.description,aliases:[],url:"../maths/#deep/"+d.id,related:[...d.related.map(x=>"eng:"+x),...d.next.map(x=>"deep:"+x)],prerequisites:d.prerequisites.map(x=>"eng:"+x),body:d.sections.map(s=>strip(s.body)).join(" ")};
+  const article={id:"deep:"+d.id,section:"Maths",topic:d.id==="partial-derivatives"?"Multivariable calculus":"Partial differential equations",title:d.title,description:d.description,aliases:[],url:"../maths/#deep/"+d.id,related:[...d.related.map(theoryId),...d.next.map(x=>"deep:"+x)],prerequisites:d.prerequisites.map(theoryId),body:d.sections.map(s=>strip(s.body)).join(" ")};
   articles.push(article);
   for(const s of d.sections){
    for(const block of s.body.matchAll(/<div class="deep-equation"><h4>(.*?)<\/h4>((?:<div class="deep-math">[\s\S]*?<\/div>)+)<\/div>/g)){
