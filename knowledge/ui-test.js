@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/geometry-chapters','knowledge/calculus-chapters','knowledge/applications-chapters','knowledge/model','knowledge/demos','knowledge/geometry-demos','knowledge/calculus-demos','knowledge/applications-demos','knowledge/ui'];
+const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/geometry-chapters','knowledge/calculus-chapters','knowledge/applications-chapters','knowledge/expanded-maths','knowledge/expanded-physics','knowledge/model','knowledge/demos','knowledge/geometry-demos','knowledge/calculus-demos','knowledge/applications-demos','knowledge/expanded-demos','knowledge/ui'];
 const script=f=>fs.readFileSync(path.join(root,f+'.js'),'utf8');
 const ctx={window:null};ctx.window=ctx;vm.createContext(ctx);
 for(const f of files.slice(0,-1))vm.runInContext(script(f),ctx,{filename:f});
@@ -149,6 +149,17 @@ check('ten Applications of calculus routes, lesson order, controls and limiting 
   if(slug==='volumes-revolution'){const before=r.textContent;p.event('model-view','60');assert.equal(r.textContent,before);}
   p.get('model-reset').fire('click');assert.match(r.textContent,reset);assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'));
  }
+});
+check('79 new lesson routes and model controls',()=>{
+ let tested=0;for(const g of ctx.SFS_KNOWLEDGE.catalogue.filter(g=>g.coverage))for(const id of g.lessons){
+  if(['math:eigenvalues','phys:normal-modes','phys:energy-eigenstates'].includes(id))continue;
+  const a=ctx.SFS_KNOWLEDGE.byId.get(id),p=mount(a.section.toLowerCase(),'#article/'+id.split(':')[1]);
+  assert.ok(p.view.innerHTML.includes('Lesson '+(g.lessons.indexOf(id)+1)+' of '+g.lessons.length),id);assert.ok(p.view.innerHTML.includes('Check your understanding'),id);
+  const result=p.get('model-result'),before=result.textContent;assert.ok(before,id);assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'),id);
+  const def=ctx.SFS_DEMOS.expanded.definitions[a.demo];if(def){const field=def.controls[0];p.event('model-'+field.id,String(field.min));assert.ok(result.textContent,id);p.event('model-'+field.id,String(field.max));assert.ok(result.textContent,id);}
+  p.get('model-reset').fire('click');assert.equal(result.textContent,before,id);tested++;
+ }
+ assert.equal(tested,79);
 });
 check('search query route, status, result escaping, empty and no matches',()=>{
  const p=mount('knowledge','#search');assert.match(p.get('kb-results').innerHTML,/Enter a topic/);p.event('kb-query','eigenvalues');
