@@ -263,6 +263,12 @@ def convert(s,allow_frac=True):
   i+=1
  return ''.join(out)
 
+# Explicit radical groupings and variable products, not unit abbreviations.
+OVERRIDES.update({
+ 'uᵧ≈√Σ(cᵢuᵢ)²':r'u_y\approx\sqrt{\sum_i(c_i u_i)^2}',
+ 'ω_(n)=c√λ_(n)=cnπ/L':r'\omega_n=c\sqrt{\lambda_n}=\frac{cn\pi}{L}',
+ 'ζ=c/(2√(km))':r'\zeta=\frac{c}{2\sqrt{km}}',
+})
 # Preserve explicitly prose-only teaching relationships as prose rather than fake equations.
 def is_prose(s):
  return not re.search(r'[=≈≤≥∫∮∇∂√∈<>^⁰¹²³⁴ⁿ]',s) and bool(re.search(r'[A-Za-z]{3,}\s+[A-Za-z]{3,}\s+[A-Za-z]{3,}',s))
