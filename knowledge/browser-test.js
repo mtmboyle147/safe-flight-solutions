@@ -114,6 +114,54 @@ const server=http.createServer(async(req,res)=>{
    await visit('engineering-academy/index.html#topic/measurement','Measurement');
    await link(foundations[2][1]).click();await heading(foundations[2][1]);
   });
+  const geometry=[
+   ['lines-2d','Cartesian geometry, straight lines, tangents and normals',[['n',1,/Coincident/],['c',2,/Parallel: no intersection/]],/Intersection/],
+   ['circles-polar','Circles, polar coordinates and geometric intersections',[['h',3,/Tangent/],['h',5,/No real intersections/]],/Two intersections/],
+   ['conics','Conic sections and quadratic curves',[['e',1,/parabola/i],['e',1.8,/hyperbola/i]],/ellipse/i],
+   ['vector-algebra','Vectors, components, bases and coordinate transformations',[['theta',90,/components = \(3, -3\)/]],/components = \(3, 3\)/],
+   ['dot-product','Dot products, angles and orthogonal projections',[['theta',90,/Orthogonal directions/],['theta',180,/Negative alignment/]],/Positive alignment/],
+   ['cross-product','Cross products, oriented area and moments',[['theta',-90,/Normal in −z direction/],['theta',0,/Collinear/]],/Normal in \+z direction/],
+   ['lines-3d','Lines in three dimensions and skew intersections',[['z',0,/Intersection at/],['theta',0,/Parallel/],['y',0,/Coincident/]],/Skew: no intersection/],
+   ['planes-3d','Planes, surface normals and line-plane intersections',[['k',.5,/Parallel: no intersection/],['z',0,/Contained/]],/Unique intersection/]
+  ];
+  await check('Geometry and Vectors ordered learning sequence and worked exercises',async()=>{
+   await visit('maths/','Maths');
+   await page.locator('.kb-lesson-list').getByRole('link',{name:new RegExp(geometry[0][1])}).click();
+   for(const [i,[slug,title]] of geometry.entries()){
+    await heading(title);assert.match(await page.locator('.kb-module-nav').first().textContent(),new RegExp('Lesson '+(i+1)+' of 8'));
+    const practice=page.locator('section').filter({has:page.getByRole('heading',{name:'Check your understanding',exact:true})});
+    assert.equal(await practice.locator('details').count(),3);
+    await practice.locator('summary').first().click();assert.ok(await practice.locator('details').first().getAttribute('open')!==null);
+    if(i+1<geometry.length)await page.locator('.kb-module-nav').first().getByRole('link',{name:geometry[i+1][1]+' →',exact:true}).click();
+   }
+  });
+  for(const [slug,title,steps,reset] of geometry){
+   await check('Geometry model: '+slug,async()=>{
+    await visit('maths/#article/'+slug,title);assert.match(await result(),reset);
+    for(const [field,value,expected] of steps){
+     const control=page.locator('#model-'+field);
+     // Exercise real keyboard input rather than dispatching synthetic events.
+     const step=Number(await control.getAttribute('step')),current=Number(await control.inputValue());
+     const n=Math.round((value-current)/step);
+     for(let i=0;i<Math.abs(n);i++)await control.press(n>0?'ArrowRight':'ArrowLeft');
+     assert.equal(Number(await control.inputValue()),value);assert.match(await result(),expected);
+    }
+    if(['cross-product','lines-3d','planes-3d'].includes(slug)){
+     const before=await result();await page.locator('#model-yaw').press('ArrowRight');await page.locator('#model-pitch').press('ArrowRight');assert.equal(await result(),before);
+    }
+    await page.locator('#model-reset').click();assert.match(await result(),reset);
+    assert.ok(await page.locator('#model canvas').getAttribute('aria-label'));
+    await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('geometry-'+slug);
+   });
+  }
+  await check('Geometry search, equation index, glossary and engineering back-links',async()=>{
+   await visit('knowledge/#search','Search the knowledge base');await page.locator('#kb-query').fill('skew lines');
+   await page.locator('#kb-results').getByRole('link',{name:new RegExp(geometry[6][1])}).first().click();await heading(geometry[6][1]);
+   await visit('knowledge/#equations','Equation library');await page.locator('#kb-filter').fill('Scalar triple product');
+   const card=page.locator('.kb-equation').filter({hasText:'Scalar triple product'}).first();await card.locator('summary').first().click();await card.getByRole('link',{name:geometry[5][1],exact:true}).click();await heading(geometry[5][1]);
+   await visit('knowledge/#term/skew%20lines','Skew lines');assert.ok(await link(geometry[6][1]).count());
+   await visit('engineering-academy/index.html#topic/orbits','Orbital mechanics');await link(geometry[2][1]).click();await heading(geometry[2][1]);
+  });
   await check('live search, accessible status, blank and no results, query restored on Back',async()=>{
    await visit('knowledge/#search','Search the knowledge base');
    assert.match(await page.locator('#kb-results').textContent(),/Enter a topic/);
@@ -164,12 +212,13 @@ const server=http.createServer(async(req,res)=>{
   for(const width of [320,390,768,1280]){
    await check('responsive layout at '+width+'px',async()=>{
     await page.setViewportSize({width,height:844});
-    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title])]){
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title])]){
      await visit(route,h);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
     }
     await visit('physics/#article/energy-eigenstates','Energy eigenstates');await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('quantum-'+width);
     await visit('maths/#article/functions',foundations[2][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('foundations-functions-'+width);
+    await visit('maths/#article/planes-3d',geometry[7][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('geometry-plane-'+width);
    });
   }
   await check('no uncaught page errors or missing local resources',async()=>{assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);});

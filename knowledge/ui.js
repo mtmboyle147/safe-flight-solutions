@@ -18,7 +18,7 @@
  function moduleNav(a){
   const module=window.SFS_CURRICULUM.maths.find(g=>g.lessons?.includes(a.id));if(!module)return "";
   const i=module.lessons.indexOf(a.id),prev=K.byId.get(module.lessons[i-1]),next=K.byId.get(module.lessons[i+1]);
-  return '<nav class="kb-module-nav" aria-label="Foundations lesson sequence"><span class="kb-meta">'+html(module.title)+' · Lesson '+(i+1)+' of '+module.lessons.length+'</span><div>'+(prev?'<a href="'+url(prev)+'">← '+html(prev.title)+'</a>':'<a href="../maths/">Maths overview</a>')+(next?'<a href="'+url(next)+'">'+html(next.title)+' →</a>':'<a href="../maths/">Return to curriculum →</a>')+'</div></nav>';
+  return '<nav class="kb-module-nav" aria-label="'+html(module.title)+' lesson sequence"><span class="kb-meta">'+html(module.title)+' · Lesson '+(i+1)+' of '+module.lessons.length+'</span><div>'+(prev?'<a href="'+url(prev)+'">← '+html(prev.title)+'</a>':'<a href="../maths/">Maths overview</a>')+(next?'<a href="'+url(next)+'">'+html(next.title)+' →</a>':'<a href="../maths/">Return to curriculum →</a>')+'</div></nav>';
  }
  function article(a){
   // Link the first textual mention of each explicitly defined chapter term.
