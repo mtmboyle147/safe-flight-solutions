@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/geometry-chapters','knowledge/model','knowledge/demos','knowledge/geometry-demos','knowledge/ui'];
+const files=['engineering-academy/curriculum','engineering-academy/expansion','engineering-academy/context','engineering-academy/foundations','engineering-academy/grounding','engineering-academy/deep-dive','knowledge/curriculum','knowledge/chapters','knowledge/foundations-chapters','knowledge/geometry-chapters','knowledge/calculus-chapters','knowledge/model','knowledge/demos','knowledge/geometry-demos','knowledge/calculus-demos','knowledge/ui'];
 const script=f=>fs.readFileSync(path.join(root,f+'.js'),'utf8');
 const ctx={window:null};ctx.window=ctx;vm.createContext(ctx);
 for(const f of files.slice(0,-1))vm.runInContext(script(f),ctx,{filename:f});
@@ -100,6 +100,31 @@ check('eight Geometry and Vectors routes, lesson order, model controls and edge 
   if(slug==='lines-3d'){p.event('model-theta','0');assert.match(r.textContent,/Parallel/);p.event('model-y','0');assert.match(r.textContent,/Coincident/);}
   if(slug==='planes-3d'){p.event('model-z','0');assert.match(r.textContent,/Contained/);}
   if(['cross-product','lines-3d','planes-3d'].includes(slug)){const before=r.textContent;p.event('model-yaw','135');p.event('model-pitch','75');assert.equal(r.textContent,before);}
+  p.get('model-reset').fire('click');assert.match(r.textContent,reset);
+  assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'));
+ }
+});
+check('ten Single-variable calculus routes, lesson order, examples, controls and limiting cases',()=>{
+ const samples=[
+  ['limits-continuity','v','2',/Continuous at zero/,/Removable discontinuity/],
+  ['derivatives','h','0.1',/absolute slope error = 0.1/,/absolute slope error = 1/],
+  ['differentiation-rules','h','0.1',/finite rate ΔA\/h = 3.05/,/finite rate ΔA\/h = 3.25/],
+  ['transcendental-derivatives','k','0',/Constant function/,/Exponential decay/],
+  ['antiderivatives','c','-2',/F\(x\) = -1/,/F\(x\) = 3/],
+  ['definite-integration','n','40',/absolute error = 0.002/,/absolute error = 0.167/],
+  ['integration-substitution','b','1',/u bounds: 1 to 2/,/u bounds: 1 to 5/],
+  ['integration-parts','b','2',/integral = 8.389/,/integral = 1\./],
+  ['rational-trig-integrals','b','2',/original = 0.166667/,/original = 0.125/],
+  ['improper-integrals','p','1',/Diverges: logarithmic/,/Converges: infinite integral = 1/]
+ ];
+ for(const [i,[slug,field,v,expected,reset]] of samples.entries()){
+  const p=mount('maths','#article/'+slug);assert.match(p.view.innerHTML,new RegExp('Lesson '+(i+1)+' of 10'));
+  assert.ok(p.view.innerHTML.includes('Check your understanding'));
+  assert.ok(p.view.innerHTML.includes('Related concepts and applications'));
+  const r=p.get('model-result');assert.match(r.textContent,reset);p.event('model-'+field,v);assert.match(r.textContent,expected);
+  if(slug==='limits-continuity'){p.event('model-j','1');assert.match(r.textContent,/no two-sided limit/);}
+  if(slug==='transcendental-derivatives'){p.event('model-k','1');assert.match(r.textContent,/Exponential growth/);}
+  if(slug==='improper-integrals'){p.event('model-p','0.5');assert.match(r.textContent,/Diverges: power-law/);}
   p.get('model-reset').fire('click');assert.match(r.textContent,reset);
   assert.ok(p.view.querySelector('canvas').getAttribute('aria-label'));
  }

@@ -162,6 +162,52 @@ const server=http.createServer(async(req,res)=>{
    await visit('knowledge/#term/skew%20lines','Skew lines');assert.ok(await link(geometry[6][1]).count());
    await visit('engineering-academy/index.html#topic/orbits','Orbital mechanics');await link(geometry[2][1]).click();await heading(geometry[2][1]);
   });
+  const calculus=[
+   ['limits-continuity','Limits, continuity and approaching a value',[['v',2,/Continuous at zero/],['j',1,/no two-sided limit/]],/Removable discontinuity/],
+   ['derivatives','Derivatives, instantaneous rates and higher derivatives',[['h',.1,/absolute slope error = 0.1/],['x',-1,/tangent derivative = -2/]],/absolute slope error = 1/],
+   ['differentiation-rules','Differentiation rules: sums, products, quotients and chains',[['h',.1,/finite rate ΔA\/h = 3.05/]],/finite rate ΔA\/h = 3.25/],
+   ['transcendental-derivatives','Derivatives of exponential, logarithmic and inverse trigonometric functions',[['k',0,/Constant function/],['k',1,/Exponential growth/]],/Exponential decay/],
+   ['antiderivatives','Antiderivatives and indefinite integration',[['c',-2,/F\(x\) = -1.*Both derivatives = 2/]],/F\(x\) = 3/],
+   ['definite-integration','Definite integrals, signed accumulation and the fundamental theorem',[['n',40,/absolute error = 0.002/],['b',1,/exact displacement = -1.833/]],/absolute error = 0.167/],
+   ['integration-substitution','Integration by substitution and changing variables',[['b',1,/u bounds: 1 to 2.*Original area = 0.693; transformed area = 0.693/]],/u bounds: 1 to 5/],
+   ['integration-parts','Integration by parts and reduction of products',[['b',2,/integral = 8.389/]],/integral = 1\./],
+   ['rational-trig-integrals','Integrating rational and trigonometric functions',[['b',2,/sum = 0.166667; original = 0.166667/]],/original = 0.125/],
+   ['improper-integrals','Improper integrals, convergence and infinite intervals',[['p',1,/Diverges: logarithmic/],['p',.5,/Diverges: power-law/]],/Converges: infinite integral = 1/]
+  ];
+  await check('Single-variable calculus ordered learning sequence and worked exercises',async()=>{
+   await visit('maths/','Maths');
+   await page.locator('.kb-lesson-list').getByRole('link',{name:new RegExp(calculus[0][1])}).click();
+   for(const [i,[slug,title]] of calculus.entries()){
+    await heading(title);assert.match(await page.locator('.kb-module-nav').first().textContent(),new RegExp('Lesson '+(i+1)+' of 10'));
+    const practice=page.locator('section').filter({has:page.getByRole('heading',{name:'Check your understanding',exact:true})});
+    assert.equal(await practice.locator('details').count(),3);
+    await practice.locator('summary').first().click();assert.ok(await practice.locator('details').first().getAttribute('open')!==null);
+    if(i+1<calculus.length)await page.locator('.kb-module-nav').first().getByRole('link',{name:calculus[i+1][1]+' →',exact:true}).click();
+   }
+  });
+  for(const [slug,title,steps,reset] of calculus){
+   await check('Calculus model: '+slug,async()=>{
+    await visit('maths/#article/'+slug,title);assert.match(await result(),reset);
+    for(const [field,value,expected] of steps){
+     const control=page.locator('#model-'+field),step=Number(await control.getAttribute('step')),current=Number(await control.inputValue());
+     if(value===Number(await control.getAttribute('min')))await control.press('Home');
+     else if(value===Number(await control.getAttribute('max')))await control.press('End');
+     else{const n=Math.round((value-current)/step);for(let i=0;i<Math.abs(n);i++)await control.press(n>0?'ArrowRight':'ArrowLeft');}
+     assert.equal(Number(await control.inputValue()),value);assert.match(await result(),expected);
+    }
+    await page.locator('#model-reset').click();assert.match(await result(),reset);
+    assert.ok(await page.locator('#model canvas').getAttribute('aria-label'));
+    await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('calculus-'+slug);
+   });
+  }
+  await check('Calculus search, equation index, glossary and engineering back-links',async()=>{
+   await visit('knowledge/#search','Search the knowledge base');await page.locator('#kb-query').fill('improper integral');
+   await page.locator('#kb-results').getByRole('link',{name:new RegExp(calculus[9][1])}).first().click();await heading(calculus[9][1]);
+   await visit('knowledge/#equations','Equation library');await page.locator('#kb-filter').fill('Power test at infinity');
+   const card=page.locator('.kb-equation').filter({hasText:'Power test at infinity'}).first();await card.locator('summary').first().click();await card.getByRole('link',{name:calculus[9][1],exact:true}).click();await heading(calculus[9][1]);
+   await visit('knowledge/#term/integrable%20singularity','Integrable singularity');assert.ok(await link(calculus[9][1]).count());
+   await visit('engineering-academy/index.html#topic/energy','Work, energy');await link(calculus[5][1]).click();await heading(calculus[5][1]);
+  });
   await check('live search, accessible status, blank and no results, query restored on Back',async()=>{
    await visit('knowledge/#search','Search the knowledge base');
    assert.match(await page.locator('#kb-results').textContent(),/Enter a topic/);
@@ -212,13 +258,15 @@ const server=http.createServer(async(req,res)=>{
   for(const width of [320,390,768,1280]){
    await check('responsive layout at '+width+'px',async()=>{
     await page.setViewportSize({width,height:844});
-    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title])]){
+    for(const [route,h] of [['','Practical apps'],['maths/','Maths'],['physics/','Physics'],['maths/#article/eigenvalues','Eigenvalues'],['physics/#article/energy-eigenstates','Energy eigenstates'],['physics/#article/normal-modes','Coupled oscillators'],['knowledge/#search','Search'],['knowledge/#glossary','Glossary'],['knowledge/#equations','Equation library'],['engineering-academy/index.html#topic/eigenvalues','Eigenvalues'],...foundations.map(([slug,title])=>['maths/#article/'+slug,title]),...geometry.map(([slug,title])=>['maths/#article/'+slug,title]),...calculus.map(([slug,title])=>['maths/#article/'+slug,title])]){
      await visit(route,h);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),route+' horizontal overflow at '+width);
     }
     await visit('physics/#article/energy-eigenstates','Energy eigenstates');await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('quantum-'+width);
     await visit('maths/#article/functions',foundations[2][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('foundations-functions-'+width);
     await visit('maths/#article/planes-3d',geometry[7][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('geometry-plane-'+width);
+    await visit('maths/#article/integration-substitution',calculus[6][1]);await page.locator('#demo').scrollIntoViewIfNeeded();if(width<=390)assert.equal(await page.locator('#model canvas').getAttribute('height'),'850');await snapshot('calculus-substitution-'+width);
+    await visit('maths/#article/definite-integration',calculus[5][1]);await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('calculus-riemann-'+width);
    });
   }
   await check('no uncaught page errors or missing local resources',async()=>{assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);});
