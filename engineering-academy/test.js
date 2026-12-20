@@ -10,7 +10,7 @@ class FakeNode {constructor(){this.innerHTML='';this.textContent='';this.childre
 const elems=new Map();ctx.document={getElementById(id){if(!elems.has(id))elems.set(id,new FakeNode());return elems.get(id)},querySelectorAll(){return []},createElement(){return new FakeNode()}};
 vm.createContext(ctx);
 const load=name=>vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx,{filename:name});
-load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('foundations.js');load('grounding.js');load('examples.js');load('visuals.js');load('labs.js');
+load('curriculum.js');load('expansion.js');load('pathway.js');load('context.js');load('foundations.js');load('grounding.js');load('examples.js');load('visuals.js');load('labs.js');load('deep-dive.js');load('deep-visuals.js');
 const {EA_TOPICS:topics,EA_CATALOG:subjects,EA_LABS:labs}=ctx,ids=new Set(topics.map(t=>t.id)),subjectIds=new Set(subjects.map(s=>s.id));
 assert.equal(ids.size,topics.length);assert.equal(subjectIds.size,subjects.length);
 for(const s of subjects)assert.ok(topics.some(t=>t.subject===s.id),s.id);
@@ -109,11 +109,12 @@ for(const angle of [0,25,45,90,135,180,225,270,315,360]){
 
 // Stub interactive mounting in router test; drawing and math have been checked above.
 ctx.renderEAVisual=()=>{};
-ctx.renderEALab=()=>{};
+ctx.renderEALab=()=>{};ctx.renderEADeepVisuals=()=>{};
 let router;ctx.addEventListener=(event,callback)=>{if(event==='hashchange')router=callback};
 load('academy.js');
 function open(hash){ctx.location.hash=hash;router();return elems.get('view').innerHTML}
-function checkLinks(html){for(const [,id] of html.matchAll(/href="#topic\/([^"]+)"/g))assert.ok(ids.has(id),id)}
+const deepIds=new Set(ctx.EA_DEEP_DIVES.map(d=>d.id));
+function checkLinks(html){for(const [,id] of html.matchAll(/href="#topic\/([^"]+)"/g))assert.ok(ids.has(id),id);for(const [,id] of html.matchAll(/href="#deep\/([^"]+)"/g))assert.ok(deepIds.has(id),id)}
 assert.ok(open('#home').includes('Engineering Academy'));
 for(const s of subjects){let html=open('#subject/'+s.id);assert.ok(html.includes('Available lessons'));checkLinks(html)}
 for(const t of topics){let html=open('#topic/'+t.id);assert.ok(html.includes('Key relationships & equations'));assert.ok(html.includes('Engineering context'));assert.ok(html.includes('Symbols & notation'));assert.equal((html.match(/class="equation-card"/g)||[]).length,t.formula.split('; ').length,t.id);assert.ok(html.includes('Related topics'));assert.ok(html.includes('Start from the fundamentals'));assert.ok(html.includes('Worked example — step by step'));assert.ok(html.includes('Check your understanding'));assert.ok(html.includes('Beyond the fundamentals'));assert.ok(html.includes('<details class="scaffold-details derivation-details" id="derivation">'));assert.ok(html.includes('<details class="scaffold-details foundation-details" open>'));assert.equal((html.match(/data-jump=/g)||[]).length,7);assert.ok(html.includes('Why do we need this?'));assert.ok(html.includes('Key terms & definitions'));assert.ok(html.includes('Result & engineering meaning'));assert.ok(html.includes('example-steps'));assert.ok(html.includes('advanced-bridge'));checkLinks(html)}
@@ -128,4 +129,22 @@ let numerical=open('#topic/numerical');assert.ok(numerical.includes('Closed-form
 assert.ok(eigen.includes('inline-term')&&eigen.includes('aria-controls="term-note-'));
 for(const html of [eigen,numerical]){const targets=[...html.matchAll(/aria-controls="(term-note-\d+)"/g)].map(m=>m[1]);const notes=[...html.matchAll(/id="(term-note-\d+)"/g)].map(m=>m[1]);assert.deepEqual(targets,notes);assert.equal(new Set(notes).size,notes.length)}
 
+assert.equal(deepIds.size,2);
+assert.ok(open('#home').includes('href="#deep-dives"'));
+assert.ok(open('#deep-dives').includes('Partial differential equations'));
+assert.ok(open('#subject/mathematics').includes('href="#deep/partial-derivatives"'));
+assert.ok(open('#topic/gradients').includes('href="#deep/partial-derivatives"'));
+assert.ok(open('#topic/differential-equations').includes('href="#deep/partial-differential-equations"'));
+for(const d of ctx.EA_DEEP_DIVES){
+ assert.ok(d.related.every(id=>ids.has(id)),d.id);
+ assert.ok(d.prerequisites.every(id=>ids.has(id)),d.id);
+ assert.ok(d.next.every(id=>deepIds.has(id)),d.id);
+ assert.ok(d.sections.length>=7&&new Set(d.sections.map(s=>s.id)).size===d.sections.length,d.id);
+ const html=open('#deep/'+d.id);checkLinks(html);assert.ok(html.includes('Before you begin')&&html.includes('Chapter contents')&&html.includes('deep-derivation')&&html.includes('deep-check')&&html.includes('example-steps'),d.id);
+}
+const dm=ctx.EA_DEEP_MATH;
+for(const kind of ['heat','wave'])for(let n=1;n<6;n++){near(dm.mode(kind,n,.2,0),0);near(dm.mode(kind,n,.2,1),0);near(dm.mode(kind,n,0,.33),Math.sin(n*Math.PI*.33))}
+near(dm.modeScale('heat',2,.1),Math.exp(-4*Math.PI*Math.PI*.1));near(dm.modeScale('wave',1,1),-1);
+near(dm.plate(.5,1),50);near(dm.plate(.5,.5),50*Math.sinh(Math.PI/2)/Math.sinh(Math.PI));near(dm.plate(0,.5),0);near(dm.plate(1,.5),0);near(dm.plate(.5,0),0);
+console.log('PASS: 2 extended chapters, 17 sections, route crosslinks and analytical model checks.');
 console.log('PASS:',subjects.length,'subjects,',topics.length,'lessons,',Object.keys(labs).length,'calculator models,',Object.keys(ctx.EA_VISUALS).length,'visual assignments; 106 grounded foundations and advanced bridges; '+definitionCount+' topic definitions; structured examples, crosslinks, numerical and drawing checks passed.');
