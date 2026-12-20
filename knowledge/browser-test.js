@@ -20,8 +20,8 @@ const server=http.createServer(async(req,res)=>{
  await new Promise((resolve,reject)=>server.listen(0,'127.0.0.1',resolve).once('error',reject));
  const base='http://127.0.0.1:'+server.address().port+prefix;
  const browser=await chromium.launch();
- let passed=0;
- const check=async(name,test)=>{await test();passed++;console.log('PASS '+name);};
+ let passed=0;const failures=[];
+ const check=async(name,test)=>{try{await test();passed++;console.log('PASS '+name);}catch(error){failures.push(name);console.error('FAIL '+name+': '+error.message);}};
  const screenshots=process.env.SFS_SCREENSHOTS;
  if(screenshots)await fs.mkdir(screenshots,{recursive:true});
  try {
@@ -44,7 +44,7 @@ const server=http.createServer(async(req,res)=>{
    await snapshot('desktop-maths');
   });
   await check('five pre-existing app landing routes',async()=>{
-   for(const [route,title] of [['mech-log/','Mech Log'],['vfrt/','VFRT'],['check/','Check'],['readspeed/','ReadSpeed'],['scran-plan/','Scran Plan']])await visit(route,title);
+   for(const [route,title] of [['mech-log/','Your maintenance experience, organised.'],['vfrt/','VFRT'],['check/','Check'],['readspeed/','ReadSpeed'],['scran-plan/','Scran Plan']])await visit(route,title);
   });
   await check('eigenvalues chart, keyboard controls and reset',async()=>{
    await visit('maths/','Maths');await link('Eigenvalues and eigenvectors').first().click();await heading('Eigenvalues and eigenvectors');
@@ -56,6 +56,7 @@ const server=http.createServer(async(req,res)=>{
    await page.locator('#demo').scrollIntoViewIfNeeded();await snapshot('desktop-eigen-model');
   });
   await check('contextual term link and backlinks',async()=>{
+   await visit('maths/#article/eigenvalues','Eigenvalues and eigenvectors');
    assert.ok(await page.locator('.kb-term').count()>0);
    await page.locator('.kb-term').first().click();
    await page.getByRole('heading',{name:'Definitions in context'}).waitFor();
@@ -131,6 +132,6 @@ const server=http.createServer(async(req,res)=>{
    });
   }
   await check('no uncaught page errors or missing local resources',async()=>{assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);});
-  console.log('PASS '+passed+' browser acceptance groups.');
+  console.log(passed+' browser acceptance groups passed; '+failures.length+' failed.');assert.deepEqual(failures,[],'Failed browser acceptance groups');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;}).finally(()=>server.close());
