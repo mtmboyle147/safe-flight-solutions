@@ -3785,7 +3785,7 @@ window.SFS_CHAPTERS.push(...[
    [
     "Metric and length",
     [
-     "A metric gᵢⱼ gives ds²=gᵢⱼdqᵢdqⱼ in Riemannian geometry. In plane polar coordinates ds²=dr²+r²dθ², metric diag(1,r²), even though plane curvature is zero. It lowers indices Vᵢ=gᵢⱼVʲ and enables inner products. Determinant gives volume element √det g in positive definite metric."
+     "A metric gᵢⱼ gives ds²=gᵢⱼdqⁱdqʲ in Riemannian geometry. In plane polar coordinates ds²=dr²+r²dθ², metric diag(1,r²), even though plane curvature is zero. It lowers indices Vᵢ=gᵢⱼVʲ and enables inner products. Determinant gives volume element √det g in positive definite metric."
     ]
    ],
    [
@@ -3803,7 +3803,7 @@ window.SFS_CHAPTERS.push(...[
    [
     "Intrinsic curvature",
     [
-     "Riemann curvature describes failure of successive covariant derivatives to commute; parallel transport around a small loop can rotate a vector. It is coordinate independent, unlike connection coefficients. A sphere of radius R has Gaussian curvature 1/R². In relativity a non-positive-definite spacetime metric gives causal structure; its geometry requires a separate sign convention, not copying Euclidean distance formulas."
+     "Riemann curvature describes failure of successive covariant derivatives to commute; parallel transport around a small loop can rotate a vector. The curvature tensor is a geometric object whose components transform tensorially, unlike connection coefficients. A sphere of radius R has Gaussian curvature 1/R². In relativity a Lorentzian spacetime metric with one sign opposite the other three gives causal structure; its geometry requires a separate sign convention, not copying Euclidean distance formulas."
     ]
    ]
   ],
